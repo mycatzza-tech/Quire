@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Quire">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>Quire</title>
 <style>
   :root {
@@ -69,7 +72,6 @@
     flex-direction: column;
   }
 
-  /* Header */
   header {
     display: flex;
     align-items: center;
@@ -136,7 +138,6 @@
     background-color: var(--surface-hover);
   }
 
-  /* Search */
   .search-wrap {
     position: relative;
     margin-bottom: 14px;
@@ -172,7 +173,6 @@
     border-color: var(--text-secondary);
   }
 
-  /* New Note Button */
   .primary-btn {
     width: 100%;
     height: 46px;
@@ -196,7 +196,6 @@
     opacity: 0.9;
   }
 
-  /* Section Labels */
   .section-meta {
     font-size: 12.5px;
     font-weight: 500;
@@ -216,7 +215,6 @@
     margin: 14px 0 8px;
   }
 
-  /* Note List */
   .notes-list {
     display: flex;
     flex-direction: column;
@@ -303,7 +301,6 @@
     font-size: 14.5px;
   }
 
-  /* Views & Modals */
   .view {
     display: none;
     flex-direction: column;
@@ -314,7 +311,6 @@
     display: flex;
   }
 
-  /* Editor View */
   .editor-header {
     display: flex;
     align-items: center;
@@ -387,7 +383,6 @@
     color: var(--text-muted);
   }
 
-  /* Lock Screen */
   .lock-screen {
     justify-content: center;
     align-items: center;
@@ -458,7 +453,6 @@
     margin-bottom: 10px;
   }
 
-  /* Modal Overlay for Password Settings */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -550,7 +544,6 @@
 <body>
 
 <div class="container">
-  <!-- LOCK / SETUP VIEW -->
   <div id="lockView" class="view lock-screen">
     <div class="lock-card">
       <div class="lock-logo">Q</div>
@@ -563,7 +556,6 @@
     </div>
   </div>
 
-  <!-- MAIN LIST VIEW -->
   <div id="listView" class="view">
     <header>
       <div class="brand">
@@ -618,7 +610,6 @@
     <div id="notesContainer"></div>
   </div>
 
-  <!-- EDITOR VIEW -->
   <div id="editorView" class="view">
     <div class="editor-header">
       <button id="editorBackBtn" class="back-btn">
@@ -650,7 +641,6 @@
   </div>
 </div>
 
-<!-- PASSWORD SETTINGS MODAL -->
 <div id="passModal" class="modal-backdrop">
   <div class="modal-box">
     <h3>Custom Entry Password</h3>
@@ -672,6 +662,12 @@
 </div>
 
 <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
   (function() {
     const STORAGE_KEYS = {
       NOTES: 'quire_notes_v1',
@@ -679,7 +675,6 @@
       THEME: 'quire_theme_v1'
     };
 
-    // Safe storage wrapper with in-memory fallback
     let memoryStore = {};
     function getStore(key) {
       try {
@@ -696,7 +691,6 @@
       } catch (e) {}
     }
 
-    // Default sample notes on very first launch
     const defaultNotes = [
       {
         id: '1',
@@ -742,7 +736,6 @@
       setStore(STORAGE_KEYS.NOTES, JSON.stringify(notes));
     }
 
-    // Theme handling
     const themeMeta = document.getElementById('themeColorMeta');
     const themeIcon = document.getElementById('themeIcon');
 
@@ -767,7 +760,6 @@
       applyTheme(current === 'dark' ? 'light' : 'dark');
     });
 
-    // Views
     const lockView = document.getElementById('lockView');
     const listView = document.getElementById('listView');
     const editorView = document.getElementById('editorView');
@@ -777,7 +769,6 @@
       view.classList.add('active');
     }
 
-    // Lock Screen Logic
     const lockTitle = document.getElementById('lockTitle');
     const lockSubtitle = document.getElementById('lockSubtitle');
     const lockInput = document.getElementById('lockInput');
@@ -857,13 +848,11 @@
       initLockScreen();
     });
 
-    // Formatting date
     function formatDate(ts) {
       const d = new Date(ts);
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     }
 
-    // Render Notes
     const notesContainer = document.getElementById('notesContainer');
     const notesCount = document.getElementById('notesCount');
     const searchInput = document.getElementById('searchInput');
@@ -976,7 +965,6 @@
 
     searchInput.addEventListener('input', renderNotes);
 
-    // Editor Logic
     const editorTitle = document.getElementById('editorTitle');
     const editorBody = document.getElementById('editorBody');
     const editorDate = document.getElementById('editorDate');
@@ -1039,7 +1027,6 @@
     });
 
     document.getElementById('editorBackBtn').addEventListener('click', () => {
-      // Remove completely empty note on back
       const idx = notes.findIndex(n => n.id === activeNoteId);
       if (idx !== -1 && !notes[idx].title.trim() && !notes[idx].body.trim()) {
         notes.splice(idx, 1);
@@ -1059,7 +1046,6 @@
       showView(listView);
     });
 
-    // Custom Password Modal
     const passModal = document.getElementById('passModal');
     const currentPassInput = document.getElementById('currentPassInput');
     const newPassInput = document.getElementById('newPassInput');
@@ -1095,7 +1081,6 @@
       passModal.classList.remove('open');
     });
 
-    // Boot
     initLockScreen();
   })();
 </script>
