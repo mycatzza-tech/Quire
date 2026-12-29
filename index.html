@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#F4F1EA" id="themeColorMeta">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Quire">
+<title>Quire</title>
+<style>
+  :root {
+    --bg: #F4F1EA;
+    --surface: #FAF8F5;
+    --surface-hover: #EFECE6;
+    --border: #E5E0D8;
+    --text-primary: #24211D;
+    --text-secondary: #6E6A63;
+    --text-muted: #9A958D;
+    --accent: #24211D;
+    --accent-text: #FAF8F5;
+    --pin-bg: #EBE6DC;
+    --pin-color: #8C6D3F;
+    --danger: #B84A39;
+    --shadow: 0 2px 8px rgba(36, 33, 29, 0.06);
+  }
+
+  [data-theme="dark"] {
+    --bg: #181715;
+    --surface: #22201E;
+    --surface-hover: #2B2926;
+    --border: #33302C;
+    --text-primary: #EDEAE4;
+    --text-secondary: #A39E95;
+    --text-muted: #706B63;
+    --accent: #EDEAE4;
+    --accent-text: #181715;
+    --pin-bg: #2E2A24;
+    --pin-color: #D4AE6E;
+    --danger: #E06C5B;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    overscroll-behavior-y: none;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 20px 18px 40px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background-color: var(--accent);
+    color: var(--accent-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .brand-text span {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.95);
+    background-color: var(--surface-hover);
+  }
+
+  /* Search */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 14px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px 0 40px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    color: var(--text-primary);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .search-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .search-input:focus {
+    border-color: var(--text-secondary);
+  }
+
+  /* New Note Button */
+  .primary-btn {
+    width: 100%;
+    height: 46px;
+    border-radius: 12px;
+    border: none;
+    background-color: var(--accent);
+    color: var(--accent-text);
+    font-size: 15px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+  }
+
+  .primary-btn:active {
+    transform: scale(0.985);
+    opacity: 0.9;
+  }
+
+  /* Section Labels */
+  .section-meta {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-divider {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin: 14px 0 8px;
+  }
+
+  /* Note List */
+  .notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .note-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px 16px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: background-color 0.15s ease, transform 0.1s ease;
+    position: relative;
+  }
+
+  .note-card:active {
+    transform: scale(0.99);
+    background-color: var(--surface-hover);
+  }
+
+  .note-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+
+  .note-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .note-right-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .note-date {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .pin-toggle-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pin-toggle-btn.pinned {
+    color: var(--pin-color);
+    background-color: var(--pin-bg);
+  }
+
+  .note-preview {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 14.5px;
+  }
+
+  /* Views & Modals */
+  .view {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .view.active {
+    display: flex;
+  }
+
+  /* Editor View */
+  .editor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 8px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .editor-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .danger-btn {
+    color: var(--danger);
+  }
+
+  .editor-title {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 22px;
+    font-weight: 700;
+    outline: none;
+    margin-bottom: 8px;
+    font-family: inherit;
+  }
+
+  .editor-title::placeholder {
+    color: var(--text-muted);
+  }
+
+  .editor-date-label {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .editor-body {
+    width: 100%;
+    flex: 1;
+    min-height: 300px;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 16px;
+    line-height: 1.6;
+    resize: none;
+    outline: none;
+    font-family: inherit;
+  }
+
+  .editor-body::placeholder {
+    color: var(--text-muted);
+  }
+
+  /* Lock Screen */
+  .lock-screen {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding-bottom: 60px;
+  }
+
+  .lock-card {
+    width: 100%;
+    max-width: 360px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .lock-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background-color: var(--accent);
+    color: var(--accent-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0 auto 16px;
+  }
+
+  .lock-card h2 {
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .lock-card p {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+
+  .pass-input {
+    width: 100%;
+    height: 46px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-size: 16px;
+    padding: 0 14px;
+    text-align: center;
+    letter-spacing: 2px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+
+  .pass-input:focus {
+    border-color: var(--text-secondary);
+  }
+
+  .error-msg {
+    color: var(--danger);
+    font-size: 13px;
+    min-height: 18px;
+    margin-bottom: 10px;
+  }
+
+  /* Modal Overlay for Password Settings */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 380px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .modal-box h3 {
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+
+  .modal-box p {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .modal-field {
+    margin-bottom: 12px;
+  }
+
+  .modal-field label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+  }
+
+  .modal-input {
+    width: 100%;
+    height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--text-primary);
+    padding: 0 12px;
+    font-size: 15px;
+    outline: none;
+  }
+
+  .modal-btns {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .modal-btns button {
+    flex: 1;
+    height: 42px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-secondary {
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+  }
+
+  .btn-save {
+    background-color: var(--accent);
+    border: none;
+    color: var(--accent-text);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- LOCK / SETUP VIEW -->
+  <div id="lockView" class="view lock-screen">
+    <div class="lock-card">
+      <div class="lock-logo">Q</div>
+      <h2 id="lockTitle">Welcome to Quire</h2>
+      <p id="lockSubtitle">Set an entry password to keep your notes private on this device.</p>
+      <input type="password" id="lockInput" class="pass-input" placeholder="Enter password" autocomplete="off">
+      <input type="password" id="lockConfirmInput" class="pass-input" placeholder="Confirm password" autocomplete="off" style="display:none;">
+      <div id="lockError" class="error-msg"></div>
+      <button id="lockSubmitBtn" class="primary-btn" style="margin-bottom:0;">Continue</button>
+    </div>
+  </div>
+
+  <!-- MAIN LIST VIEW -->
+  <div id="listView" class="view">
+    <header>
+      <div class="brand">
+        <div class="logo-box">Q</div>
+        <div class="brand-text">
+          <h1>Quire</h1>
+          <span>On this device</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button id="passSettingsBtn" class="icon-btn" title="Password Settings" aria-label="Password Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="7.5" cy="15.5" r="5.5"></circle>
+            <path d="m21 2-9.6 9.6"></path>
+            <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+          </svg>
+        </button>
+        <button id="lockNowBtn" class="icon-btn" title="Lock Quire" aria-label="Lock Quire">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="search-wrap">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="search" id="searchInput" class="search-input" placeholder="Search notes">
+    </div>
+
+    <button id="newNoteBtn" class="primary-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      New note
+    </button>
+
+    <div class="section-meta">
+      <span id="notesCount">0 notes</span>
+    </div>
+
+    <div id="notesContainer"></div>
+  </div>
+
+  <!-- EDITOR VIEW -->
+  <div id="editorView" class="view">
+    <div class="editor-header">
+      <button id="editorBackBtn" class="back-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Notes
+      </button>
+      <div class="editor-actions">
+        <button id="editorPinBtn" class="icon-btn" title="Pin note" aria-label="Pin note">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="17" x2="12" y2="22"></line>
+            <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path>
+          </svg>
+        </button>
+        <button id="editorDeleteBtn" class="icon-btn danger-btn" title="Delete note" aria-label="Delete note">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <input type="text" id="editorTitle" class="editor-title" placeholder="Note title">
+    <div id="editorDate" class="editor-date-label"></div>
+    <textarea id="editorBody" class="editor-body" placeholder="Start writing..."></textarea>
+  </div>
+</div>
+
+<!-- PASSWORD SETTINGS MODAL -->
+<div id="passModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>Custom Entry Password</h3>
+    <p>Update the passcode required to open Quire on this device.</p>
+    <div class="modal-field">
+      <label for="currentPassInput">Current Password</label>
+      <input type="password" id="currentPassInput" class="modal-input" placeholder="Enter current password">
+    </div>
+    <div class="modal-field">
+      <label for="newPassInput">New Password</label>
+      <input type="password" id="newPassInput" class="modal-input" placeholder="Enter new password">
+    </div>
+    <div id="modalError" class="error-msg"></div>
+    <div class="modal-btns">
+      <button id="modalCancelBtn" class="btn-secondary">Cancel</button>
+      <button id="modalSaveBtn" class="btn-save">Save Password</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const STORAGE_KEYS = {
+      NOTES: 'quire_notes_v1',
+      PASS: 'quire_pass_v1',
+      THEME: 'quire_theme_v1'
+    };
+
+    // Safe storage wrapper with in-memory fallback
+    let memoryStore = {};
+    function getStore(key) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : (memoryStore[key] || null);
+      } catch (e) {
+        return memoryStore[key] || null;
+      }
+    }
+    function setStore(key, val) {
+      memoryStore[key] = val;
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    // Default sample notes on very first launch
+    const defaultNotes = [
+      {
+        id: '1',
+        title: 'How Quire works',
+        body: 'Notes stay in this browser. Nothing leaves this device. Tap any note to edit, or tap the pin icon to keep important notes at the top.',
+        updatedAt: Date.now(),
+        pinned: true
+      },
+      {
+        id: '2',
+        title: 'The long way around the lake',
+        body: 'The path was longer than the map suggested, winding past tall reeds and quiet wooden docks before opening back onto the ridge.',
+        updatedAt: Date.now() - 86400000,
+        pinned: false
+      },
+      {
+        id: '3',
+        title: 'Open loops',
+        body: 'Things that are still true if I write them down.',
+        updatedAt: Date.now() - 86400000 * 5,
+        pinned: false
+      }
+    ];
+
+    let notes = [];
+    let activeNoteId = null;
+
+    function loadNotes() {
+      const raw = getStore(STORAGE_KEYS.NOTES);
+      if (!raw) {
+        notes = defaultNotes;
+        saveNotes();
+      } else {
+        try {
+          notes = JSON.parse(raw);
+        } catch (e) {
+          notes = defaultNotes;
+        }
+      }
+    }
+
+    function saveNotes() {
+      setStore(STORAGE_KEYS.NOTES, JSON.stringify(notes));
+    }
+
+    // Theme handling
+    const themeMeta = document.getElementById('themeColorMeta');
+    const themeIcon = document.getElementById('themeIcon');
+
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeMeta.setAttribute('content', '#181715');
+        themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        themeMeta.setAttribute('content', '#F4F1EA');
+        themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      }
+      setStore(STORAGE_KEYS.THEME, theme);
+    }
+
+    const savedTheme = getStore(STORAGE_KEYS.THEME) || 'light';
+    applyTheme(savedTheme);
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    // Views
+    const lockView = document.getElementById('lockView');
+    const listView = document.getElementById('listView');
+    const editorView = document.getElementById('editorView');
+
+    function showView(view) {
+      [lockView, listView, editorView].forEach(v => v.classList.remove('active'));
+      view.classList.add('active');
+    }
+
+    // Lock Screen Logic
+    const lockTitle = document.getElementById('lockTitle');
+    const lockSubtitle = document.getElementById('lockSubtitle');
+    const lockInput = document.getElementById('lockInput');
+    const lockConfirmInput = document.getElementById('lockConfirmInput');
+    const lockError = document.getElementById('lockError');
+    const lockSubmitBtn = document.getElementById('lockSubmitBtn');
+
+    function initLockScreen() {
+      const existingPass = getStore(STORAGE_KEYS.PASS);
+      lockInput.value = '';
+      lockConfirmInput.value = '';
+      lockError.textContent = '';
+
+      if (!existingPass) {
+        lockTitle.textContent = 'Set Entry Password';
+        lockSubtitle.textContent = 'Create a custom password to protect your notes on this device.';
+        lockConfirmInput.style.display = 'block';
+        lockSubmitBtn.textContent = 'Save & Open Quire';
+      } else {
+        lockTitle.textContent = 'Quire is Locked';
+        lockSubtitle.textContent = 'Enter your password to unlock your notes.';
+        lockConfirmInput.style.display = 'none';
+        lockSubmitBtn.textContent = 'Unlock';
+      }
+      showView(lockView);
+      setTimeout(() => lockInput.focus(), 100);
+    }
+
+    function handleLockSubmit() {
+      const existingPass = getStore(STORAGE_KEYS.PASS);
+      const val = lockInput.value.trim();
+      lockError.textContent = '';
+
+      if (!val) {
+        lockError.textContent = 'Please enter a password.';
+        return;
+      }
+
+      if (!existingPass) {
+        const confirmVal = lockConfirmInput.value.trim();
+        if (val.length < 3) {
+          lockError.textContent = 'Use at least 3 characters.';
+          return;
+        }
+        if (val !== confirmVal) {
+          lockError.textContent = 'Passwords do not match.';
+          return;
+        }
+        setStore(STORAGE_KEYS.PASS, val);
+        openMainList();
+      } else {
+        if (val === existingPass) {
+          openMainList();
+        } else {
+          lockError.textContent = 'Incorrect password. Try again.';
+          lockInput.value = '';
+          lockInput.focus();
+        }
+      }
+    }
+
+    lockSubmitBtn.addEventListener('click', handleLockSubmit);
+    lockInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (lockConfirmInput.style.display === 'block') {
+          lockConfirmInput.focus();
+        } else {
+          handleLockSubmit();
+        }
+      }
+    });
+    lockConfirmInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleLockSubmit();
+    });
+
+    document.getElementById('lockNowBtn').addEventListener('click', () => {
+      initLockScreen();
+    });
+
+    // Formatting date
+    function formatDate(ts) {
+      const d = new Date(ts);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    // Render Notes
+    const notesContainer = document.getElementById('notesContainer');
+    const notesCount = document.getElementById('notesCount');
+    const searchInput = document.getElementById('searchInput');
+
+    function createNoteCard(note) {
+      const card = document.createElement('div');
+      card.className = 'note-card';
+
+      const top = document.createElement('div');
+      top.className = 'note-card-top';
+
+      const title = document.createElement('div');
+      title.className = 'note-title';
+      title.textContent = note.title || 'Untitled note';
+
+      const rightMeta = document.createElement('div');
+      rightMeta.className = 'note-right-meta';
+
+      const date = document.createElement('span');
+      date.className = 'note-date';
+      date.textContent = formatDate(note.updatedAt);
+
+      const pinBtn = document.createElement('button');
+      pinBtn.className = 'pin-toggle-btn' + (note.pinned ? ' pinned' : '');
+      pinBtn.title = note.pinned ? 'Unpin note' : 'Pin note';
+      pinBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + (note.pinned ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>';
+
+      pinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePin(note.id);
+      });
+
+      rightMeta.appendChild(date);
+      rightMeta.appendChild(pinBtn);
+      top.appendChild(title);
+      top.appendChild(rightMeta);
+
+      const preview = document.createElement('div');
+      preview.className = 'note-preview';
+      preview.textContent = note.body || 'No additional text';
+
+      card.appendChild(top);
+      card.appendChild(preview);
+
+      card.addEventListener('click', () => openEditor(note.id));
+      return card;
+    }
+
+    function renderNotes() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = notes
+        .filter(n => (n.title || '').toLowerCase().includes(query) || (n.body || '').toLowerCase().includes(query))
+        .sort((a, b) => b.updatedAt - a.updatedAt);
+
+      notesCount.textContent = filtered.length + (filtered.length === 1 ? ' note' : ' notes');
+      notesContainer.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = query ? 'No matching notes found.' : 'No notes yet. Tap "+ New note" to start.';
+        notesContainer.appendChild(empty);
+        return;
+      }
+
+      const pinnedNotes = filtered.filter(n => n.pinned);
+      const otherNotes = filtered.filter(n => !n.pinned);
+
+      if (pinnedNotes.length > 0) {
+        const pinLabel = document.createElement('div');
+        pinLabel.className = 'section-divider';
+        pinLabel.textContent = 'Pinned';
+        notesContainer.appendChild(pinLabel);
+
+        const pinList = document.createElement('div');
+        pinList.className = 'notes-list';
+        pinnedNotes.forEach(n => pinList.appendChild(createNoteCard(n)));
+        notesContainer.appendChild(pinList);
+      }
+
+      if (otherNotes.length > 0) {
+        if (pinnedNotes.length > 0) {
+          const otherLabel = document.createElement('div');
+          otherLabel.className = 'section-divider';
+          otherLabel.textContent = 'Notes';
+          notesContainer.appendChild(otherLabel);
+        }
+        const otherList = document.createElement('div');
+        otherList.className = 'notes-list';
+        otherNotes.forEach(n => otherList.appendChild(createNoteCard(n)));
+        notesContainer.appendChild(otherList);
+      }
+    }
+
+    function togglePin(id) {
+      const note = notes.find(n => n.id === id);
+      if (note) {
+        note.pinned = !note.pinned;
+        saveNotes();
+        renderNotes();
+        updateEditorPinState(note);
+      }
+    }
+
+    function openMainList() {
+      loadNotes();
+      renderNotes();
+      showView(listView);
+    }
+
+    searchInput.addEventListener('input', renderNotes);
+
+    // Editor Logic
+    const editorTitle = document.getElementById('editorTitle');
+    const editorBody = document.getElementById('editorBody');
+    const editorDate = document.getElementById('editorDate');
+    const editorPinBtn = document.getElementById('editorPinBtn');
+
+    function updateEditorPinState(note) {
+      if (!note) return;
+      if (note.pinned) {
+        editorPinBtn.style.color = 'var(--pin-color)';
+        editorPinBtn.style.backgroundColor = 'var(--pin-bg)';
+        editorPinBtn.querySelector('svg').setAttribute('fill', 'currentColor');
+      } else {
+        editorPinBtn.style.color = 'var(--text-primary)';
+        editorPinBtn.style.backgroundColor = 'var(--surface)';
+        editorPinBtn.querySelector('svg').setAttribute('fill', 'none');
+      }
+    }
+
+    function openEditor(id) {
+      activeNoteId = id;
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+
+      editorTitle.value = note.title;
+      editorBody.value = note.body;
+      editorDate.textContent = 'Edited ' + formatDate(note.updatedAt);
+      updateEditorPinState(note);
+      showView(editorView);
+    }
+
+    document.getElementById('newNoteBtn').addEventListener('click', () => {
+      const newNote = {
+        id: String(Date.now()),
+        title: '',
+        body: '',
+        updatedAt: Date.now(),
+        pinned: false
+      };
+      notes.unshift(newNote);
+      saveNotes();
+      openEditor(newNote.id);
+      setTimeout(() => editorTitle.focus(), 80);
+    });
+
+    function saveCurrentNote() {
+      if (!activeNoteId) return;
+      const note = notes.find(n => n.id === activeNoteId);
+      if (!note) return;
+      note.title = editorTitle.value;
+      note.body = editorBody.value;
+      note.updatedAt = Date.now();
+      saveNotes();
+    }
+
+    editorTitle.addEventListener('input', saveCurrentNote);
+    editorBody.addEventListener('input', saveCurrentNote);
+
+    editorPinBtn.addEventListener('click', () => {
+      if (activeNoteId) togglePin(activeNoteId);
+    });
+
+    document.getElementById('editorBackBtn').addEventListener('click', () => {
+      // Remove completely empty note on back
+      const idx = notes.findIndex(n => n.id === activeNoteId);
+      if (idx !== -1 && !notes[idx].title.trim() && !notes[idx].body.trim()) {
+        notes.splice(idx, 1);
+        saveNotes();
+      }
+      activeNoteId = null;
+      renderNotes();
+      showView(listView);
+    });
+
+    document.getElementById('editorDeleteBtn').addEventListener('click', () => {
+      if (!activeNoteId) return;
+      notes = notes.filter(n => n.id !== activeNoteId);
+      saveNotes();
+      activeNoteId = null;
+      renderNotes();
+      showView(listView);
+    });
+
+    // Custom Password Modal
+    const passModal = document.getElementById('passModal');
+    const currentPassInput = document.getElementById('currentPassInput');
+    const newPassInput = document.getElementById('newPassInput');
+    const modalError = document.getElementById('modalError');
+
+    document.getElementById('passSettingsBtn').addEventListener('click', () => {
+      currentPassInput.value = '';
+      newPassInput.value = '';
+      modalError.textContent = '';
+      passModal.classList.add('open');
+      setTimeout(() => currentPassInput.focus(), 100);
+    });
+
+    document.getElementById('modalCancelBtn').addEventListener('click', () => {
+      passModal.classList.remove('open');
+    });
+
+    document.getElementById('modalSaveBtn').addEventListener('click', () => {
+      const storedPass = getStore(STORAGE_KEYS.PASS);
+      const cur = currentPassInput.value.trim();
+      const next = newPassInput.value.trim();
+      modalError.textContent = '';
+
+      if (cur !== storedPass) {
+        modalError.textContent = 'Current password is incorrect.';
+        return;
+      }
+      if (next.length < 3) {
+        modalError.textContent = 'New password must be at least 3 characters.';
+        return;
+      }
+      setStore(STORAGE_KEYS.PASS, next);
+      passModal.classList.remove('open');
+    });
+
+    // Boot
+    initLockScreen();
+  })();
+</script>
+</body>
+</html>
