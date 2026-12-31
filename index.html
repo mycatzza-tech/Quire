@@ -476,6 +476,8 @@
     border-radius: 18px;
     padding: 22px;
     box-shadow: var(--shadow);
+    max-height: 90dvh;
+    overflow-y: auto;
   }
 
   .modal-box h3 {
@@ -488,6 +490,72 @@
     color: var(--text-secondary);
     margin-bottom: 16px;
     line-height: 1.4;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+
+  .toggle-row-text {
+    font-size: 14.5px;
+    font-weight: 500;
+  }
+
+  .toggle-row-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: var(--border);
+    transition: 0.2s;
+    border-radius: 26px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: var(--surface);
+    transition: 0.2s;
+    border-radius: 50%;
+  }
+
+  input:checked + .slider {
+    background-color: var(--accent);
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(20px);
+    background-color: var(--accent-text);
   }
 
   .modal-field {
@@ -511,6 +579,35 @@
     padding: 0 12px;
     font-size: 15px;
     outline: none;
+  }
+
+  .backup-section {
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+
+  .backup-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .backup-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .backup-btns button {
+    flex: 1;
+    height: 38px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
   }
 
   .modal-btns {
@@ -539,6 +636,16 @@
     border: none;
     color: var(--accent-text);
   }
+
+  .skip-lock-link {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-top: 14px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
 </style>
 </head>
 <body>
@@ -553,6 +660,7 @@
       <input type="password" id="lockConfirmInput" class="pass-input" placeholder="Confirm password" autocomplete="off" style="display:none;">
       <div id="lockError" class="error-msg"></div>
       <button id="lockSubmitBtn" class="primary-btn" style="margin-bottom:0;">Continue</button>
+      <button id="skipLockSetupBtn" class="skip-lock-link" style="display:none;">Skip lock & open notes</button>
     </div>
   </div>
 
@@ -562,7 +670,7 @@
         <div class="logo-box">Q</div>
         <div class="brand-text">
           <h1>Quire</h1>
-          <span>On this device</span>
+          <span>Saved on device</span>
         </div>
       </div>
       <div class="header-actions">
@@ -571,7 +679,7 @@
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
-        <button id="passSettingsBtn" class="icon-btn" title="Password Settings" aria-label="Password Settings">
+        <button id="passSettingsBtn" class="icon-btn" title="Settings & Lock" aria-label="Settings & Lock">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="7.5" cy="15.5" r="5.5"></circle>
             <path d="m21 2-9.6 9.6"></path>
@@ -643,20 +751,45 @@
 
 <div id="passModal" class="modal-backdrop">
   <div class="modal-box">
-    <h3>Custom Entry Password</h3>
-    <p>Update the passcode required to open Quire on this device.</p>
-    <div class="modal-field">
-      <label for="currentPassInput">Current Password</label>
-      <input type="password" id="currentPassInput" class="modal-input" placeholder="Enter current password">
+    <h3>App Lock & Backup</h3>
+    <p>Control entry lock and device backup files.</p>
+
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-row-text">Entry Password Lock</div>
+        <div class="toggle-row-sub" id="lockStatusSub">Require password when opening</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="lockEnabledToggle">
+        <span class="slider"></span>
+      </label>
     </div>
-    <div class="modal-field">
-      <label for="newPassInput">New Password</label>
-      <input type="password" id="newPassInput" class="modal-input" placeholder="Enter new password">
+
+    <div id="passFieldsContainer">
+      <div class="modal-field" id="currentPassField">
+        <label for="currentPassInput">Current Password</label>
+        <input type="password" id="currentPassInput" class="modal-input" placeholder="Enter current password">
+      </div>
+      <div class="modal-field">
+        <label for="newPassInput" id="newPassLabel">New Password</label>
+        <input type="password" id="newPassInput" class="modal-input" placeholder="Enter password">
+      </div>
     </div>
+
     <div id="modalError" class="error-msg"></div>
+
     <div class="modal-btns">
       <button id="modalCancelBtn" class="btn-secondary">Cancel</button>
-      <button id="modalSaveBtn" class="btn-save">Save Password</button>
+      <button id="modalSaveBtn" class="btn-save">Save</button>
+    </div>
+
+    <div class="backup-section">
+      <div class="backup-section-title">Device File Backup</div>
+      <div class="backup-btns">
+        <button id="exportBackupBtn" class="btn-secondary">Export File</button>
+        <button id="importBackupBtn" class="btn-secondary">Restore File</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+      </div>
     </div>
   </div>
 </div>
@@ -668,34 +801,102 @@
     });
   }
 
-  (function() {
+  (async function() {
     const STORAGE_KEYS = {
       NOTES: 'quire_notes_v1',
       PASS: 'quire_pass_v1',
+      LOCK_ENABLED: 'quire_lock_enabled_v1',
       THEME: 'quire_theme_v1'
     };
 
+    const DB_NAME = 'QuireDeviceDB';
+    const STORE_NAME = 'app_data';
+    let dbInstance = null;
     let memoryStore = {};
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function initStorage() {
+      if (navigator.storage && navigator.storage.persist) {
+        try {
+          await navigator.storage.persist();
+        } catch (e) {}
+      }
+      dbInstance = await openDB();
+      if (dbInstance) {
+        await new Promise((resolve) => {
+          const tx = dbInstance.transaction(STORE_NAME, 'readonly');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.openCursor();
+          req.onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+              memoryStore[cursor.key] = cursor.value;
+              cursor.continue();
+            } else {
+              resolve();
+            }
+          };
+          req.onerror = () => resolve();
+        });
+      }
+
+      Object.values(STORAGE_KEYS).forEach((k) => {
+        try {
+          const lsVal = localStorage.getItem(k);
+          if (lsVal !== null && memoryStore[k] === undefined) {
+            setStore(k, lsVal);
+          }
+        } catch (e) {}
+      });
+    }
+
     function getStore(key) {
+      if (memoryStore[key] !== undefined) return memoryStore[key];
       try {
         const val = localStorage.getItem(key);
-        return val !== null ? val : (memoryStore[key] || null);
+        return val !== null ? val : null;
       } catch (e) {
-        return memoryStore[key] || null;
+        return null;
       }
     }
+
     function setStore(key, val) {
       memoryStore[key] = val;
       try {
         localStorage.setItem(key, val);
       } catch (e) {}
+      if (dbInstance) {
+        try {
+          const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(val, key);
+        } catch (e) {}
+      }
     }
+
+    await initStorage();
 
     const defaultNotes = [
       {
         id: '1',
         title: 'How Quire works',
-        body: 'Notes stay in this browser. Nothing leaves this device. Tap any note to edit, or tap the pin icon to keep important notes at the top.',
+        body: 'Notes stay safely on this device. Tap any note to edit, or tap the pin icon to keep important notes at the top.',
         updatedAt: Date.now(),
         pinned: true
       },
@@ -736,6 +937,19 @@
       setStore(STORAGE_KEYS.NOTES, JSON.stringify(notes));
     }
 
+    function isLockEnabled() {
+      const val = getStore(STORAGE_KEYS.LOCK_ENABLED);
+      if (val === null) {
+        return Boolean(getStore(STORAGE_KEYS.PASS));
+      }
+      return val === 'true';
+    }
+
+    function updateLockHeaderBtn() {
+      const lockNowBtn = document.getElementById('lockNowBtn');
+      lockNowBtn.style.display = isLockEnabled() ? 'flex' : 'none';
+    }
+
     const themeMeta = document.getElementById('themeColorMeta');
     const themeIcon = document.getElementById('themeIcon');
 
@@ -752,8 +966,7 @@
       setStore(STORAGE_KEYS.THEME, theme);
     }
 
-    const savedTheme = getStore(STORAGE_KEYS.THEME) || 'light';
-    applyTheme(savedTheme);
+    applyTheme(getStore(STORAGE_KEYS.THEME) || 'light');
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -763,11 +976,35 @@
     const lockView = document.getElementById('lockView');
     const listView = document.getElementById('listView');
     const editorView = document.getElementById('editorView');
+    const passModal = document.getElementById('passModal');
 
     function showView(view) {
       [lockView, listView, editorView].forEach(v => v.classList.remove('active'));
       view.classList.add('active');
     }
+
+    function cleanupAndReturnToList() {
+      if (activeNoteId) {
+        const idx = notes.findIndex(n => n.id === activeNoteId);
+        if (idx !== -1 && !notes[idx].title.trim() && !notes[idx].body.trim()) {
+          notes.splice(idx, 1);
+          saveNotes();
+        }
+        activeNoteId = null;
+      }
+      renderNotes();
+      showView(listView);
+    }
+
+    window.addEventListener('popstate', () => {
+      if (passModal.classList.contains('open')) {
+        passModal.classList.remove('open');
+        return;
+      }
+      if (editorView.classList.contains('active')) {
+        cleanupAndReturnToList();
+      }
+    });
 
     const lockTitle = document.getElementById('lockTitle');
     const lockSubtitle = document.getElementById('lockSubtitle');
@@ -775,6 +1012,7 @@
     const lockConfirmInput = document.getElementById('lockConfirmInput');
     const lockError = document.getElementById('lockError');
     const lockSubmitBtn = document.getElementById('lockSubmitBtn');
+    const skipLockSetupBtn = document.getElementById('skipLockSetupBtn');
 
     function initLockScreen() {
       const existingPass = getStore(STORAGE_KEYS.PASS);
@@ -787,11 +1025,13 @@
         lockSubtitle.textContent = 'Create a custom password to protect your notes on this device.';
         lockConfirmInput.style.display = 'block';
         lockSubmitBtn.textContent = 'Save & Open Quire';
+        skipLockSetupBtn.style.display = 'inline-block';
       } else {
         lockTitle.textContent = 'Quire is Locked';
         lockSubtitle.textContent = 'Enter your password to unlock your notes.';
         lockConfirmInput.style.display = 'none';
         lockSubmitBtn.textContent = 'Unlock';
+        skipLockSetupBtn.style.display = 'none';
       }
       showView(lockView);
       setTimeout(() => lockInput.focus(), 100);
@@ -818,6 +1058,7 @@
           return;
         }
         setStore(STORAGE_KEYS.PASS, val);
+        setStore(STORAGE_KEYS.LOCK_ENABLED, 'true');
         openMainList();
       } else {
         if (val === existingPass) {
@@ -829,6 +1070,11 @@
         }
       }
     }
+
+    skipLockSetupBtn.addEventListener('click', () => {
+      setStore(STORAGE_KEYS.LOCK_ENABLED, 'false');
+      openMainList();
+    });
 
     lockSubmitBtn.addEventListener('click', handleLockSubmit);
     lockInput.addEventListener('keydown', (e) => {
@@ -958,6 +1204,7 @@
     }
 
     function openMainList() {
+      updateLockHeaderBtn();
       loadNotes();
       renderNotes();
       showView(listView);
@@ -993,6 +1240,8 @@
       editorDate.textContent = 'Edited ' + formatDate(note.updatedAt);
       updateEditorPinState(note);
       showView(editorView);
+
+      history.pushState({ view: 'editor' }, '');
     }
 
     document.getElementById('newNoteBtn').addEventListener('click', () => {
@@ -1027,61 +1276,161 @@
     });
 
     document.getElementById('editorBackBtn').addEventListener('click', () => {
-      const idx = notes.findIndex(n => n.id === activeNoteId);
-      if (idx !== -1 && !notes[idx].title.trim() && !notes[idx].body.trim()) {
-        notes.splice(idx, 1);
-        saveNotes();
+      if (history.state && history.state.view === 'editor') {
+        history.back();
+      } else {
+        cleanupAndReturnToList();
       }
-      activeNoteId = null;
-      renderNotes();
-      showView(listView);
     });
 
     document.getElementById('editorDeleteBtn').addEventListener('click', () => {
       if (!activeNoteId) return;
-      notes = notes.filter(n => n.id !== activeNoteId);
-      saveNotes();
+      const idx = notes.findIndex(n => n.id === activeNoteId);
+      if (idx !== -1) {
+        notes.splice(idx, 1);
+        saveNotes();
+      }
       activeNoteId = null;
-      renderNotes();
-      showView(listView);
+      if (history.state && history.state.view === 'editor') {
+        history.back();
+      } else {
+        cleanupAndReturnToList();
+      }
     });
 
-    const passModal = document.getElementById('passModal');
+    const lockEnabledToggle = document.getElementById('lockEnabledToggle');
+    const lockStatusSub = document.getElementById('lockStatusSub');
+    const passFieldsContainer = document.getElementById('passFieldsContainer');
+    const currentPassField = document.getElementById('currentPassField');
     const currentPassInput = document.getElementById('currentPassInput');
     const newPassInput = document.getElementById('newPassInput');
+    const newPassLabel = document.getElementById('newPassLabel');
     const modalError = document.getElementById('modalError');
 
+    function syncModalLockUI() {
+      const enabled = lockEnabledToggle.checked;
+      const existingPass = getStore(STORAGE_KEYS.PASS);
+      lockStatusSub.textContent = enabled ? 'Password required when opening' : 'Lock is OFF (opens instantly)';
+      passFieldsContainer.style.display = enabled ? 'block' : 'none';
+      if (enabled) {
+        currentPassField.style.display = existingPass ? 'block' : 'none';
+        newPassLabel.textContent = existingPass ? 'New Password (optional)' : 'Create Password';
+      }
+    }
+
+    lockEnabledToggle.addEventListener('change', syncModalLockUI);
+
     document.getElementById('passSettingsBtn').addEventListener('click', () => {
+      lockEnabledToggle.checked = isLockEnabled();
       currentPassInput.value = '';
       newPassInput.value = '';
       modalError.textContent = '';
+      syncModalLockUI();
       passModal.classList.add('open');
-      setTimeout(() => currentPassInput.focus(), 100);
+      history.pushState({ view: 'modal' }, '');
     });
 
-    document.getElementById('modalCancelBtn').addEventListener('click', () => {
-      passModal.classList.remove('open');
-    });
+    function closeSettingsModal() {
+      if (history.state && history.state.view === 'modal') {
+        history.back();
+      } else {
+        passModal.classList.remove('open');
+      }
+    }
+
+    document.getElementById('modalCancelBtn').addEventListener('click', closeSettingsModal);
 
     document.getElementById('modalSaveBtn').addEventListener('click', () => {
-      const storedPass = getStore(STORAGE_KEYS.PASS);
-      const cur = currentPassInput.value.trim();
-      const next = newPassInput.value.trim();
+      const existingPass = getStore(STORAGE_KEYS.PASS);
+      const wantLock = lockEnabledToggle.checked;
+      const currVal = currentPassInput.value.trim();
+      const newVal = newPassInput.value.trim();
       modalError.textContent = '';
 
-      if (cur !== storedPass) {
-        modalError.textContent = 'Current password is incorrect.';
+      if (!wantLock) {
+        if (existingPass && isLockEnabled() && currVal && currVal !== existingPass) {
+          modalError.textContent = 'Current password is incorrect.';
+          return;
+        }
+        setStore(STORAGE_KEYS.LOCK_ENABLED, 'false');
+        updateLockHeaderBtn();
+        closeSettingsModal();
         return;
       }
-      if (next.length < 3) {
-        modalError.textContent = 'New password must be at least 3 characters.';
-        return;
+
+      if (!existingPass) {
+        if (newVal.length < 3) {
+          modalError.textContent = 'Enter a password with at least 3 characters.';
+          return;
+        }
+        setStore(STORAGE_KEYS.PASS, newVal);
+        setStore(STORAGE_KEYS.LOCK_ENABLED, 'true');
+        updateLockHeaderBtn();
+        closeSettingsModal();
+      } else {
+        if (newVal) {
+          if (currVal !== existingPass) {
+            modalError.textContent = 'Current password is incorrect.';
+            return;
+          }
+          if (newVal.length < 3) {
+            modalError.textContent = 'New password must be at least 3 characters.';
+            return;
+          }
+          setStore(STORAGE_KEYS.PASS, newVal);
+        }
+        setStore(STORAGE_KEYS.LOCK_ENABLED, 'true');
+        updateLockHeaderBtn();
+        closeSettingsModal();
       }
-      setStore(STORAGE_KEYS.PASS, next);
-      passModal.classList.remove('open');
     });
 
-    initLockScreen();
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const dataStr = JSON.stringify(notes, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'quire-notes-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    const importFileInput = document.getElementById('importFileInput');
+    document.getElementById('importBackupBtn').addEventListener('click', () => {
+      importFileInput.click();
+    });
+
+    importFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (Array.isArray(imported)) {
+            notes = imported;
+            saveNotes();
+            renderNotes();
+            closeSettingsModal();
+          } else {
+            modalError.textContent = 'Invalid backup file format.';
+          }
+        } catch (err) {
+          modalError.textContent = 'Could not read backup file.';
+        }
+      };
+      reader.readAsText(file);
+      importFileInput.value = '';
+    });
+
+    if (isLockEnabled()) {
+      initLockScreen();
+    } else {
+      openMainList();
+    }
   })();
 </script>
 </body>
