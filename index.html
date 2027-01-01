@@ -10,1428 +10,256 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
 <title>Quire</title>
-<style>
-  :root {
-    --bg: #F4F1EA;
-    --surface: #FAF8F5;
-    --surface-hover: #EFECE6;
-    --border: #E5E0D8;
-    --text-primary: #24211D;
-    --text-secondary: #6E6A63;
-    --text-muted: #9A958D;
-    --accent: #24211D;
-    --accent-text: #FAF8F5;
-    --pin-bg: #EBE6DC;
-    --pin-color: #8C6D3F;
-    --danger: #B84A39;
-    --shadow: 0 2px 8px rgba(36, 33, 29, 0.06);
-  }
-
-  [data-theme="dark"] {
-    --bg: #181715;
-    --surface: #22201E;
-    --surface-hover: #2B2926;
-    --border: #33302C;
-    --text-primary: #EDEAE4;
-    --text-secondary: #A39E95;
-    --text-muted: #706B63;
-    --accent: #EDEAE4;
-    --accent-text: #181715;
-    --pin-bg: #2E2A24;
-    --pin-color: #D4AE6E;
-    --danger: #E06C5B;
-    --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: var(--bg);
-    color: var(--text-primary);
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    transition: background-color 0.2s ease, color 0.2s ease;
-    overscroll-behavior-y: none;
-  }
-
-  .container {
-    width: 100%;
-    max-width: 540px;
-    margin: 0 auto;
-    padding: 20px 18px 40px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 18px;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .logo-box {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background-color: var(--accent);
-    color: var(--accent-text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 19px;
-    font-weight: 600;
-    letter-spacing: -0.5px;
-    flex-shrink: 0;
-  }
-
-  .brand-text h1 {
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.2;
-  }
-
-  .brand-text span {
-    font-size: 12.5px;
-    color: var(--text-secondary);
-    display: block;
-    margin-top: 2px;
-  }
-
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .icon-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background-color: var(--surface);
-    color: var(--text-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.1s ease;
-  }
-
-  .icon-btn:active {
-    transform: scale(0.95);
-    background-color: var(--surface-hover);
-  }
-
-  .search-wrap {
-    position: relative;
-    margin-bottom: 14px;
-  }
-
-  .search-wrap svg {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--text-muted);
-    pointer-events: none;
-  }
-
-  .search-input {
-    width: 100%;
-    height: 44px;
-    padding: 0 14px 0 40px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background-color: var(--surface);
-    color: var(--text-primary);
-    font-size: 15px;
-    outline: none;
-    transition: border-color 0.15s ease;
-  }
-
-  .search-input::placeholder {
-    color: var(--text-muted);
-  }
-
-  .search-input:focus {
-    border-color: var(--text-secondary);
-  }
-
-  .primary-btn {
-    width: 100%;
-    height: 46px;
-    border-radius: 12px;
-    border: none;
-    background-color: var(--accent);
-    color: var(--accent-text);
-    font-size: 15px;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    cursor: pointer;
-    margin-bottom: 20px;
-    transition: opacity 0.15s ease, transform 0.1s ease;
-  }
-
-  .primary-btn:active {
-    transform: scale(0.985);
-    opacity: 0.9;
-  }
-
-  .section-meta {
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .section-divider {
-    font-size: 11.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--text-muted);
-    font-weight: 600;
-    margin: 14px 0 8px;
-  }
-
-  .notes-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .note-card {
-    background-color: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 14px 16px;
-    cursor: pointer;
-    box-shadow: var(--shadow);
-    transition: background-color 0.15s ease, transform 0.1s ease;
-    position: relative;
-  }
-
-  .note-card:active {
-    transform: scale(0.99);
-    background-color: var(--surface-hover);
-  }
-
-  .note-card-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 5px;
-  }
-
-  .note-title {
-    font-size: 15.5px;
-    font-weight: 600;
-    color: var(--text-primary);
-    line-height: 1.3;
-    word-break: break-word;
-  }
-
-  .note-right-meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  .note-date {
-    font-size: 12.5px;
-    color: var(--text-muted);
-    white-space: nowrap;
-  }
-
-  .pin-toggle-btn {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    padding: 4px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .pin-toggle-btn.pinned {
-    color: var(--pin-color);
-    background-color: var(--pin-bg);
-  }
-
-  .note-preview {
-    font-size: 14px;
-    color: var(--text-secondary);
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    word-break: break-word;
-  }
-
-  .empty-state {
-    text-align: center;
-    padding: 40px 20px;
-    color: var(--text-muted);
-    font-size: 14.5px;
-  }
-
-  .view {
-    display: none;
-    flex-direction: column;
-    flex: 1;
-  }
-
-  .view.active {
-    display: flex;
-  }
-
-  .editor-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-    gap: 8px;
-  }
-
-  .back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-primary);
-    padding: 8px 12px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  .editor-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .danger-btn {
-    color: var(--danger);
-  }
-
-  .editor-title {
-    width: 100%;
-    background: transparent;
-    border: none;
-    color: var(--text-primary);
-    font-size: 22px;
-    font-weight: 700;
-    outline: none;
-    margin-bottom: 8px;
-    font-family: inherit;
-  }
-
-  .editor-title::placeholder {
-    color: var(--text-muted);
-  }
-
-  .editor-date-label {
-    font-size: 12.5px;
-    color: var(--text-muted);
-    margin-bottom: 16px;
-  }
-
-  .editor-body {
-    width: 100%;
-    flex: 1;
-    min-height: 300px;
-    background: transparent;
-    border: none;
-    color: var(--text-primary);
-    font-size: 16px;
-    line-height: 1.6;
-    resize: none;
-    outline: none;
-    font-family: inherit;
-  }
-
-  .editor-body::placeholder {
-    color: var(--text-muted);
-  }
-
-  .lock-screen {
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding-bottom: 60px;
-  }
-
-  .lock-card {
-    width: 100%;
-    max-width: 360px;
-    background-color: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 28px 22px;
-    box-shadow: var(--shadow);
-  }
-
-  .lock-logo {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    background-color: var(--accent);
-    color: var(--accent-text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    font-weight: 600;
-    margin: 0 auto 16px;
-  }
-
-  .lock-card h2 {
-    font-size: 19px;
-    font-weight: 600;
-    margin-bottom: 6px;
-  }
-
-  .lock-card p {
-    font-size: 13.5px;
-    color: var(--text-secondary);
-    margin-bottom: 20px;
-    line-height: 1.4;
-  }
-
-  .pass-input {
-    width: 100%;
-    height: 46px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background-color: var(--bg);
-    color: var(--text-primary);
-    font-size: 16px;
-    padding: 0 14px;
-    text-align: center;
-    letter-spacing: 2px;
-    outline: none;
-    margin-bottom: 12px;
-  }
-
-  .pass-input:focus {
-    border-color: var(--text-secondary);
-  }
-
-  .error-msg {
-    color: var(--danger);
-    font-size: 13px;
-    min-height: 18px;
-    margin-bottom: 10px;
-  }
-
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    z-index: 50;
-  }
-
-  .modal-backdrop.open {
-    display: flex;
-  }
-
-  .modal-box {
-    width: 100%;
-    max-width: 380px;
-    background-color: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 22px;
-    box-shadow: var(--shadow);
-    max-height: 90dvh;
-    overflow-y: auto;
-  }
-
-  .modal-box h3 {
-    font-size: 17px;
-    margin-bottom: 6px;
-  }
-
-  .modal-box p {
-    font-size: 13.5px;
-    color: var(--text-secondary);
-    margin-bottom: 16px;
-    line-height: 1.4;
-  }
-
-  .toggle-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 14px;
-    background-color: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 16px;
-  }
-
-  .toggle-row-text {
-    font-size: 14.5px;
-    font-weight: 500;
-  }
-
-  .toggle-row-sub {
-    font-size: 12px;
-    color: var(--text-secondary);
-    margin-top: 2px;
-  }
-
-  .switch {
-    position: relative;
-    display: inline-block;
-    width: 46px;
-    height: 26px;
-    flex-shrink: 0;
-  }
-
-  .switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-  }
-
-  .slider {
-    position: absolute;
-    cursor: pointer;
-    inset: 0;
-    background-color: var(--border);
-    transition: 0.2s;
-    border-radius: 26px;
-  }
-
-  .slider:before {
-    position: absolute;
-    content: "";
-    height: 20px;
-    width: 20px;
-    left: 3px;
-    bottom: 3px;
-    background-color: var(--surface);
-    transition: 0.2s;
-    border-radius: 50%;
-  }
-
-  input:checked + .slider {
-    background-color: var(--accent);
-  }
-
-  input:checked + .slider:before {
-    transform: translateX(20px);
-    background-color: var(--accent-text);
-  }
-
-  .modal-field {
-    margin-bottom: 12px;
-  }
-
-  .modal-field label {
-    display: block;
-    font-size: 12.5px;
-    color: var(--text-secondary);
-    margin-bottom: 5px;
-  }
-
-  .modal-input {
-    width: 100%;
-    height: 42px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background-color: var(--bg);
-    color: var(--text-primary);
-    padding: 0 12px;
-    font-size: 15px;
-    outline: none;
-  }
-
-  .backup-section {
-    border-top: 1px solid var(--border);
-    margin-top: 16px;
-    padding-top: 14px;
-  }
-
-  .backup-section-title {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--text-muted);
-    margin-bottom: 8px;
-  }
-
-  .backup-btns {
-    display: flex;
-    gap: 8px;
-  }
-
-  .backup-btns button {
-    flex: 1;
-    height: 38px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  .modal-btns {
-    display: flex;
-    gap: 8px;
-    margin-top: 16px;
-  }
-
-  .modal-btns button {
-    flex: 1;
-    height: 42px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  .btn-secondary {
-    background-color: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--text-primary);
-  }
-
-  .btn-save {
-    background-color: var(--accent);
-    border: none;
-    color: var(--accent-text);
-  }
-
-  .skip-lock-link {
-    background: none;
-    border: none;
-    color: var(--text-secondary);
-    font-size: 13px;
-    margin-top: 14px;
-    cursor: pointer;
-    text-decoration: underline;
-  }
-</style>
 </head>
 <body>
 
 <div class="container">
+  <!-- App Lock Screen -->
   <div id="lockView" class="view lock-screen">
     <div class="lock-card">
       <div class="lock-logo">Q</div>
-      <h2 id="lockTitle">Welcome to Quire</h2>
-      <p id="lockSubtitle">Set an entry password to keep your notes private on this device.</p>
+      <h2 id="lockTitle">Quire is Locked</h2>
+      <p id="lockSubtitle">Enter your password to unlock your notes.</p>
       <input type="password" id="lockInput" class="pass-input" placeholder="Enter password" autocomplete="off">
-      <input type="password" id="lockConfirmInput" class="pass-input" placeholder="Confirm password" autocomplete="off" style="display:none;">
       <div id="lockError" class="error-msg"></div>
-      <button id="lockSubmitBtn" class="primary-btn" style="margin-bottom:0;">Continue</button>
-      <button id="skipLockSetupBtn" class="skip-lock-link" style="display:none;">Skip lock & open notes</button>
+      <button id="lockSubmitBtn" class="primary-btn">Unlock</button>
     </div>
   </div>
 
+  <!-- Main List View -->
   <div id="listView" class="view">
-    <header>
-      <div class="brand">
-        <div class="logo-box">Q</div>
-        <div class="brand-text">
-          <h1>Quire</h1>
-          <span>Saved on device</span>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button id="themeToggleBtn" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
-          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
-        <button id="passSettingsBtn" class="icon-btn" title="Settings & Lock" aria-label="Settings & Lock">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="7.5" cy="15.5" r="5.5"></circle>
-            <path d="m21 2-9.6 9.6"></path>
-            <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
-          </svg>
-        </button>
-        <button id="lockNowBtn" class="icon-btn" title="Lock Quire" aria-label="Lock Quire">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <div class="search-wrap">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
+    <!-- Normal Search Bar -->
+    <div id="normalTopBar" class="top-search-bar">
+      <button id="menuBtn" class="bar-icon-btn" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line></svg>
+      </button>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       <input type="search" id="searchInput" class="search-input" placeholder="Search notes">
+      <button id="viewToggleBtn" class="bar-icon-btn" aria-label="Toggle Grid or List view">
+        <svg id="viewToggleIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+      </button>
     </div>
 
-    <button id="newNoteBtn" class="primary-btn">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="5" x2="12" y2="19"></line>
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-      </svg>
-      New note
-    </button>
+    <!-- Long-Press Multi-Select Bar -->
+    <div id="selectionBar" class="selection-bar">
+      <div class="selection-left">
+        <button id="closeSelectBtn" class="bar-icon-btn" aria-label="Cancel selection">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+        <span id="selectedCountText">1 selected</span>
+      </div>
+      <div class="selection-actions">
+        <button id="selLockBtn" class="bar-icon-btn" title="Lock to Vault" aria-label="Lock to Vault">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </button>
+        <button id="selArchiveBtn" class="bar-icon-btn" title="Archive / Unhide" aria-label="Archive">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+        </button>
+        <button id="selShareBtn" class="bar-icon-btn" title="Share" aria-label="Share">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        </button>
+        <button id="selDeleteBtn" class="bar-icon-btn" style="color:var(--danger);" title="Delete" aria-label="Delete">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Split Action Buttons -->
+    <div id="actionSplitRow" class="action-split">
+      <button id="newChecklistBtn" class="split-btn btn-checklist">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><polyline points="9 12 11 14 15 10"></polyline></svg>
+        Check list
+      </button>
+      <button id="newNoteBtn" class="split-btn btn-newnote">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        New note
+      </button>
+    </div>
 
     <div class="section-meta">
+      <span id="currentSectionTitle">Notes</span>
       <span id="notesCount">0 notes</span>
     </div>
 
     <div id="notesContainer"></div>
   </div>
 
+  <!-- Note & Checklist Editor View -->
   <div id="editorView" class="view">
     <div class="editor-header">
       <button id="editorBackBtn" class="back-btn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-        Notes
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Back
       </button>
       <div class="editor-actions">
+        <button id="editorVaultBtn" class="icon-btn" title="Lock in Vault" aria-label="Lock in Vault">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </button>
+        <button id="editorArchiveBtn" class="icon-btn" title="Hide / Archive" aria-label="Hide / Archive">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+        </button>
         <button id="editorPinBtn" class="icon-btn" title="Pin note" aria-label="Pin note">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="17" x2="12" y2="22"></line>
-            <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path>
-          </svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>
+        </button>
+        <button id="editorShareBtn" class="icon-btn" title="Share note" aria-label="Share note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
         </button>
         <button id="editorDeleteBtn" class="icon-btn danger-btn" title="Delete note" aria-label="Delete note">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-          </svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
         </button>
       </div>
     </div>
 
-    <input type="text" id="editorTitle" class="editor-title" placeholder="Note title">
-    <div id="editorDate" class="editor-date-label"></div>
+    <input type="text" id="editorTitle" class="editor-title" placeholder="Title">
+    <div class="editor-meta-row">
+      <span id="editorDate" class="editor-date-label"></span>
+      <select id="editorLabelSelect" class="label-select" aria-label="Note label"></select>
+    </div>
     <textarea id="editorBody" class="editor-body" placeholder="Start writing..."></textarea>
+    <div id="checklistEditor" class="checklist-container" style="display:none;">
+      <div id="checklistItems"></div>
+      <button id="addCheckItemBtn" class="add-check-btn" type="button">+ List item</button>
+    </div>
   </div>
 </div>
 
-<div id="passModal" class="modal-backdrop">
-  <div class="modal-box">
-    <h3>App Lock & Backup</h3>
-    <p>Control entry lock and device backup files.</p>
+<!-- Slide-Out Sidebar Drawer -->
+<div id="drawerBackdrop" class="drawer-backdrop"></div>
+<aside id="drawerPanel" class="drawer-panel">
+  <!-- 6 Quick-Action Boxes -->
+  <div class="six-box-grid">
+    <button id="boxThemeBtn" class="quick-box" type="button">
+      <svg id="boxThemeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      <span>Theme</span>
+      <small id="boxThemeSub">Light</small>
+    </button>
+    <button id="boxAppLockBtn" class="quick-box" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      <span>App Lock</span>
+      <small id="boxAppLockSub">OFF</small>
+    </button>
+    <button id="boxVaultCodeBtn" class="quick-box" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg>
+      <span>Vault Code</span>
+      <small id="boxVaultSub">Not set</small>
+    </button>
+    <button id="boxExportBtn" class="quick-box" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+      <span>Export Notes</span>
+      <small>Backup</small>
+    </button>
+    <button id="boxImportBtn" class="quick-box" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      <span>Import Notes</span>
+      <small>Restore</small>
+    </button>
+    <button id="boxLockNowBtn" class="quick-box" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      <span>Lock Now</span>
+      <small>Instant</small>
+    </button>
+  </div>
+  <input type="file" id="importFileInput" accept=".json" style="display:none;">
 
+  <!-- Navigation Items -->
+  <button class="drawer-item active-nav" data-nav="notes" type="button">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+    Notes
+  </button>
+
+  <div class="drawer-divider"></div>
+  <div class="drawer-section-head">
+    <span>Labels</span>
+    <button id="createLabelBtn" type="button" style="background:none;border:none;color:var(--text-primary);font-size:12px;font-weight:600;cursor:pointer;">+ New</button>
+  </div>
+  <div id="drawerLabelsList"></div>
+
+  <div class="drawer-divider"></div>
+  <button class="drawer-item" data-nav="archive" type="button">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+    Archive
+  </button>
+  <button class="drawer-item" data-nav="trash" type="button">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+    Deleted
+  </button>
+</aside>
+
+<!-- App Lock Modal -->
+<div id="appLockModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>App Entry Lock</h3>
+    <p>Require a password whenever you open Quire.</p>
     <div class="toggle-row">
       <div>
-        <div class="toggle-row-text">Entry Password Lock</div>
-        <div class="toggle-row-sub" id="lockStatusSub">Require password when opening</div>
+        <div style="font-size:14.5px;font-weight:600;">Enable App Lock</div>
+        <div id="appLockSubText" style="font-size:12px;color:var(--text-secondary);">Currently OFF</div>
       </div>
       <label class="switch">
-        <input type="checkbox" id="lockEnabledToggle">
+        <input type="checkbox" id="appLockToggle">
         <span class="slider"></span>
       </label>
     </div>
-
-    <div id="passFieldsContainer">
-      <div class="modal-field" id="currentPassField">
-        <label for="currentPassInput">Current Password</label>
-        <input type="password" id="currentPassInput" class="modal-input" placeholder="Enter current password">
+    <div id="appLockPassBox">
+      <div class="modal-field" id="currAppPassField">
+        <label>Current App Password</label>
+        <input type="password" id="currAppPassInput" class="modal-input" placeholder="Enter current password">
       </div>
       <div class="modal-field">
-        <label for="newPassInput" id="newPassLabel">New Password</label>
-        <input type="password" id="newPassInput" class="modal-input" placeholder="Enter password">
+        <label id="newAppPassLabel">Set App Password</label>
+        <input type="password" id="newAppPassInput" class="modal-input" placeholder="Min 3 characters">
       </div>
     </div>
-
-    <div id="modalError" class="error-msg"></div>
-
+    <div id="appLockModalErr" class="error-msg"></div>
     <div class="modal-btns">
-      <button id="modalCancelBtn" class="btn-secondary">Cancel</button>
-      <button id="modalSaveBtn" class="btn-save">Save</button>
-    </div>
-
-    <div class="backup-section">
-      <div class="backup-section-title">Device File Backup</div>
-      <div class="backup-btns">
-        <button id="exportBackupBtn" class="btn-secondary">Export File</button>
-        <button id="importBackupBtn" class="btn-secondary">Restore File</button>
-        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
-      </div>
+      <button id="cancelAppLockModal" class="btn-secondary" type="button">Cancel</button>
+      <button id="saveAppLockModal" class="btn-save" type="button">Save</button>
     </div>
   </div>
 </div>
 
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-
-  (async function() {
-    const STORAGE_KEYS = {
-      NOTES: 'quire_notes_v1',
-      PASS: 'quire_pass_v1',
-      LOCK_ENABLED: 'quire_lock_enabled_v1',
-      THEME: 'quire_theme_v1'
-    };
-
-    const DB_NAME = 'QuireDeviceDB';
-    const STORE_NAME = 'app_data';
-    let dbInstance = null;
-    let memoryStore = {};
-
-    function openDB() {
-      return new Promise((resolve) => {
-        if (!window.indexedDB) {
-          resolve(null);
-          return;
-        }
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME);
-          }
-        };
-        req.onsuccess = (e) => resolve(e.target.result);
-        req.onerror = () => resolve(null);
-      });
-    }
-
-    async function initStorage() {
-      if (navigator.storage && navigator.storage.persist) {
-        try {
-          await navigator.storage.persist();
-        } catch (e) {}
-      }
-      dbInstance = await openDB();
-      if (dbInstance) {
-        await new Promise((resolve) => {
-          const tx = dbInstance.transaction(STORE_NAME, 'readonly');
-          const store = tx.objectStore(STORE_NAME);
-          const req = store.openCursor();
-          req.onsuccess = (e) => {
-            const cursor = e.target.result;
-            if (cursor) {
-              memoryStore[cursor.key] = cursor.value;
-              cursor.continue();
-            } else {
-              resolve();
-            }
-          };
-          req.onerror = () => resolve();
-        });
-      }
-
-      Object.values(STORAGE_KEYS).forEach((k) => {
-        try {
-          const lsVal = localStorage.getItem(k);
-          if (lsVal !== null && memoryStore[k] === undefined) {
-            setStore(k, lsVal);
-          }
-        } catch (e) {}
-      });
-    }
-
-    function getStore(key) {
-      if (memoryStore[key] !== undefined) return memoryStore[key];
-      try {
-        const val = localStorage.getItem(key);
-        return val !== null ? val : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function setStore(key, val) {
-      memoryStore[key] = val;
-      try {
-        localStorage.setItem(key, val);
-      } catch (e) {}
-      if (dbInstance) {
-        try {
-          const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).put(val, key);
-        } catch (e) {}
-      }
-    }
-
-    await initStorage();
-
-    const defaultNotes = [
-      {
-        id: '1',
-        title: 'How Quire works',
-        body: 'Notes stay safely on this device. Tap any note to edit, or tap the pin icon to keep important notes at the top.',
-        updatedAt: Date.now(),
-        pinned: true
-      },
-      {
-        id: '2',
-        title: 'The long way around the lake',
-        body: 'The path was longer than the map suggested, winding past tall reeds and quiet wooden docks before opening back onto the ridge.',
-        updatedAt: Date.now() - 86400000,
-        pinned: false
-      },
-      {
-        id: '3',
-        title: 'Open loops',
-        body: 'Things that are still true if I write them down.',
-        updatedAt: Date.now() - 86400000 * 5,
-        pinned: false
-      }
-    ];
-
-    let notes = [];
-    let activeNoteId = null;
-
-    function loadNotes() {
-      const raw = getStore(STORAGE_KEYS.NOTES);
-      if (!raw) {
-        notes = defaultNotes;
-        saveNotes();
-      } else {
-        try {
-          notes = JSON.parse(raw);
-        } catch (e) {
-          notes = defaultNotes;
-        }
-      }
-    }
-
-    function saveNotes() {
-      setStore(STORAGE_KEYS.NOTES, JSON.stringify(notes));
-    }
-
-    function isLockEnabled() {
-      const val = getStore(STORAGE_KEYS.LOCK_ENABLED);
-      if (val === null) {
-        return Boolean(getStore(STORAGE_KEYS.PASS));
-      }
-      return val === 'true';
-    }
-
-    function updateLockHeaderBtn() {
-      const lockNowBtn = document.getElementById('lockNowBtn');
-      lockNowBtn.style.display = isLockEnabled() ? 'flex' : 'none';
-    }
-
-    const themeMeta = document.getElementById('themeColorMeta');
-    const themeIcon = document.getElementById('themeIcon');
-
-    function applyTheme(theme) {
-      if (theme === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        themeMeta.setAttribute('content', '#181715');
-        themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
-      } else {
-        document.documentElement.removeAttribute('data-theme');
-        themeMeta.setAttribute('content', '#F4F1EA');
-        themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
-      }
-      setStore(STORAGE_KEYS.THEME, theme);
-    }
-
-    applyTheme(getStore(STORAGE_KEYS.THEME) || 'light');
-
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-      applyTheme(current === 'dark' ? 'light' : 'dark');
-    });
-
-    const lockView = document.getElementById('lockView');
-    const listView = document.getElementById('listView');
-    const editorView = document.getElementById('editorView');
-    const passModal = document.getElementById('passModal');
-
-    function showView(view) {
-      [lockView, listView, editorView].forEach(v => v.classList.remove('active'));
-      view.classList.add('active');
-    }
-
-    function cleanupAndReturnToList() {
-      if (activeNoteId) {
-        const idx = notes.findIndex(n => n.id === activeNoteId);
-        if (idx !== -1 && !notes[idx].title.trim() && !notes[idx].body.trim()) {
-          notes.splice(idx, 1);
-          saveNotes();
-        }
-        activeNoteId = null;
-      }
-      renderNotes();
-      showView(listView);
-    }
-
-    window.addEventListener('popstate', () => {
-      if (passModal.classList.contains('open')) {
-        passModal.classList.remove('open');
-        return;
-      }
-      if (editorView.classList.contains('active')) {
-        cleanupAndReturnToList();
-      }
-    });
-
-    const lockTitle = document.getElementById('lockTitle');
-    const lockSubtitle = document.getElementById('lockSubtitle');
-    const lockInput = document.getElementById('lockInput');
-    const lockConfirmInput = document.getElementById('lockConfirmInput');
-    const lockError = document.getElementById('lockError');
-    const lockSubmitBtn = document.getElementById('lockSubmitBtn');
-    const skipLockSetupBtn = document.getElementById('skipLockSetupBtn');
-
-    function initLockScreen() {
-      const existingPass = getStore(STORAGE_KEYS.PASS);
-      lockInput.value = '';
-      lockConfirmInput.value = '';
-      lockError.textContent = '';
-
-      if (!existingPass) {
-        lockTitle.textContent = 'Set Entry Password';
-        lockSubtitle.textContent = 'Create a custom password to protect your notes on this device.';
-        lockConfirmInput.style.display = 'block';
-        lockSubmitBtn.textContent = 'Save & Open Quire';
-        skipLockSetupBtn.style.display = 'inline-block';
-      } else {
-        lockTitle.textContent = 'Quire is Locked';
-        lockSubtitle.textContent = 'Enter your password to unlock your notes.';
-        lockConfirmInput.style.display = 'none';
-        lockSubmitBtn.textContent = 'Unlock';
-        skipLockSetupBtn.style.display = 'none';
-      }
-      showView(lockView);
-      setTimeout(() => lockInput.focus(), 100);
-    }
-
-    function handleLockSubmit() {
-      const existingPass = getStore(STORAGE_KEYS.PASS);
-      const val = lockInput.value.trim();
-      lockError.textContent = '';
-
-      if (!val) {
-        lockError.textContent = 'Please enter a password.';
-        return;
-      }
-
-      if (!existingPass) {
-        const confirmVal = lockConfirmInput.value.trim();
-        if (val.length < 3) {
-          lockError.textContent = 'Use at least 3 characters.';
-          return;
-        }
-        if (val !== confirmVal) {
-          lockError.textContent = 'Passwords do not match.';
-          return;
-        }
-        setStore(STORAGE_KEYS.PASS, val);
-        setStore(STORAGE_KEYS.LOCK_ENABLED, 'true');
-        openMainList();
-      } else {
-        if (val === existingPass) {
-          openMainList();
-        } else {
-          lockError.textContent = 'Incorrect password. Try again.';
-          lockInput.value = '';
-          lockInput.focus();
-        }
-      }
-    }
-
-    skipLockSetupBtn.addEventListener('click', () => {
-      setStore(STORAGE_KEYS.LOCK_ENABLED, 'false');
-      openMainList();
-    });
-
-    lockSubmitBtn.addEventListener('click', handleLockSubmit);
-    lockInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        if (lockConfirmInput.style.display === 'block') {
-          lockConfirmInput.focus();
-        } else {
-          handleLockSubmit();
-        }
-      }
-    });
-    lockConfirmInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') handleLockSubmit();
-    });
-
-    document.getElementById('lockNowBtn').addEventListener('click', () => {
-      initLockScreen();
-    });
-
-    function formatDate(ts) {
-      const d = new Date(ts);
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    }
-
-    const notesContainer = document.getElementById('notesContainer');
-    const notesCount = document.getElementById('notesCount');
-    const searchInput = document.getElementById('searchInput');
-
-    function createNoteCard(note) {
-      const card = document.createElement('div');
-      card.className = 'note-card';
-
-      const top = document.createElement('div');
-      top.className = 'note-card-top';
-
-      const title = document.createElement('div');
-      title.className = 'note-title';
-      title.textContent = note.title || 'Untitled note';
-
-      const rightMeta = document.createElement('div');
-      rightMeta.className = 'note-right-meta';
-
-      const date = document.createElement('span');
-      date.className = 'note-date';
-      date.textContent = formatDate(note.updatedAt);
-
-      const pinBtn = document.createElement('button');
-      pinBtn.className = 'pin-toggle-btn' + (note.pinned ? ' pinned' : '');
-      pinBtn.title = note.pinned ? 'Unpin note' : 'Pin note';
-      pinBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + (note.pinned ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>';
-
-      pinBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        togglePin(note.id);
-      });
-
-      rightMeta.appendChild(date);
-      rightMeta.appendChild(pinBtn);
-      top.appendChild(title);
-      top.appendChild(rightMeta);
-
-      const preview = document.createElement('div');
-      preview.className = 'note-preview';
-      preview.textContent = note.body || 'No additional text';
-
-      card.appendChild(top);
-      card.appendChild(preview);
-
-      card.addEventListener('click', () => openEditor(note.id));
-      return card;
-    }
-
-    function renderNotes() {
-      const query = searchInput.value.trim().toLowerCase();
-      const filtered = notes
-        .filter(n => (n.title || '').toLowerCase().includes(query) || (n.body || '').toLowerCase().includes(query))
-        .sort((a, b) => b.updatedAt - a.updatedAt);
-
-      notesCount.textContent = filtered.length + (filtered.length === 1 ? ' note' : ' notes');
-      notesContainer.innerHTML = '';
-
-      if (filtered.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'empty-state';
-        empty.textContent = query ? 'No matching notes found.' : 'No notes yet. Tap "+ New note" to start.';
-        notesContainer.appendChild(empty);
-        return;
-      }
-
-      const pinnedNotes = filtered.filter(n => n.pinned);
-      const otherNotes = filtered.filter(n => !n.pinned);
-
-      if (pinnedNotes.length > 0) {
-        const pinLabel = document.createElement('div');
-        pinLabel.className = 'section-divider';
-        pinLabel.textContent = 'Pinned';
-        notesContainer.appendChild(pinLabel);
-
-        const pinList = document.createElement('div');
-        pinList.className = 'notes-list';
-        pinnedNotes.forEach(n => pinList.appendChild(createNoteCard(n)));
-        notesContainer.appendChild(pinList);
-      }
-
-      if (otherNotes.length > 0) {
-        if (pinnedNotes.length > 0) {
-          const otherLabel = document.createElement('div');
-          otherLabel.className = 'section-divider';
-          otherLabel.textContent = 'Notes';
-          notesContainer.appendChild(otherLabel);
-        }
-        const otherList = document.createElement('div');
-        otherList.className = 'notes-list';
-        otherNotes.forEach(n => otherList.appendChild(createNoteCard(n)));
-        notesContainer.appendChild(otherList);
-      }
-    }
-
-    function togglePin(id) {
-      const note = notes.find(n => n.id === id);
-      if (note) {
-        note.pinned = !note.pinned;
-        saveNotes();
-        renderNotes();
-        updateEditorPinState(note);
-      }
-    }
-
-    function openMainList() {
-      updateLockHeaderBtn();
-      loadNotes();
-      renderNotes();
-      showView(listView);
-    }
-
-    searchInput.addEventListener('input', renderNotes);
-
-    const editorTitle = document.getElementById('editorTitle');
-    const editorBody = document.getElementById('editorBody');
-    const editorDate = document.getElementById('editorDate');
-    const editorPinBtn = document.getElementById('editorPinBtn');
-
-    function updateEditorPinState(note) {
-      if (!note) return;
-      if (note.pinned) {
-        editorPinBtn.style.color = 'var(--pin-color)';
-        editorPinBtn.style.backgroundColor = 'var(--pin-bg)';
-        editorPinBtn.querySelector('svg').setAttribute('fill', 'currentColor');
-      } else {
-        editorPinBtn.style.color = 'var(--text-primary)';
-        editorPinBtn.style.backgroundColor = 'var(--surface)';
-        editorPinBtn.querySelector('svg').setAttribute('fill', 'none');
-      }
-    }
-
-    function openEditor(id) {
-      activeNoteId = id;
-      const note = notes.find(n => n.id === id);
-      if (!note) return;
-
-      editorTitle.value = note.title;
-      editorBody.value = note.body;
-      editorDate.textContent = 'Edited ' + formatDate(note.updatedAt);
-      updateEditorPinState(note);
-      showView(editorView);
-
-      history.pushState({ view: 'editor' }, '');
-    }
-
-    document.getElementById('newNoteBtn').addEventListener('click', () => {
-      const newNote = {
-        id: String(Date.now()),
-        title: '',
-        body: '',
-        updatedAt: Date.now(),
-        pinned: false
-      };
-      notes.unshift(newNote);
-      saveNotes();
-      openEditor(newNote.id);
-      setTimeout(() => editorTitle.focus(), 80);
-    });
-
-    function saveCurrentNote() {
-      if (!activeNoteId) return;
-      const note = notes.find(n => n.id === activeNoteId);
-      if (!note) return;
-      note.title = editorTitle.value;
-      note.body = editorBody.value;
-      note.updatedAt = Date.now();
-      saveNotes();
-    }
-
-    editorTitle.addEventListener('input', saveCurrentNote);
-    editorBody.addEventListener('input', saveCurrentNote);
-
-    editorPinBtn.addEventListener('click', () => {
-      if (activeNoteId) togglePin(activeNoteId);
-    });
-
-    document.getElementById('editorBackBtn').addEventListener('click', () => {
-      if (history.state && history.state.view === 'editor') {
-        history.back();
-      } else {
-        cleanupAndReturnToList();
-      }
-    });
-
-    document.getElementById('editorDeleteBtn').addEventListener('click', () => {
-      if (!activeNoteId) return;
-      const idx = notes.findIndex(n => n.id === activeNoteId);
-      if (idx !== -1) {
-        notes.splice(idx, 1);
-        saveNotes();
-      }
-      activeNoteId = null;
-      if (history.state && history.state.view === 'editor') {
-        history.back();
-      } else {
-        cleanupAndReturnToList();
-      }
-    });
-
-    const lockEnabledToggle = document.getElementById('lockEnabledToggle');
-    const lockStatusSub = document.getElementById('lockStatusSub');
-    const passFieldsContainer = document.getElementById('passFieldsContainer');
-    const currentPassField = document.getElementById('currentPassField');
-    const currentPassInput = document.getElementById('currentPassInput');
-    const newPassInput = document.getElementById('newPassInput');
-    const newPassLabel = document.getElementById('newPassLabel');
-    const modalError = document.getElementById('modalError');
-
-    function syncModalLockUI() {
-      const enabled = lockEnabledToggle.checked;
-      const existingPass = getStore(STORAGE_KEYS.PASS);
-      lockStatusSub.textContent = enabled ? 'Password required when opening' : 'Lock is OFF (opens instantly)';
-      passFieldsContainer.style.display = enabled ? 'block' : 'none';
-      if (enabled) {
-        currentPassField.style.display = existingPass ? 'block' : 'none';
-        newPassLabel.textContent = existingPass ? 'New Password (optional)' : 'Create Password';
-      }
-    }
-
-    lockEnabledToggle.addEventListener('change', syncModalLockUI);
-
-    document.getElementById('passSettingsBtn').addEventListener('click', () => {
-      lockEnabledToggle.checked = isLockEnabled();
-      currentPassInput.value = '';
-      newPassInput.value = '';
-      modalError.textContent = '';
-      syncModalLockUI();
-      passModal.classList.add('open');
-      history.pushState({ view: 'modal' }, '');
-    });
-
-    function closeSettingsModal() {
-      if (history.state && history.state.view === 'modal') {
-        history.back();
-      } else {
-        passModal.classList.remove('open');
-      }
-    }
-
-    document.getElementById('modalCancelBtn').addEventListener('click', closeSettingsModal);
-
-    document.getElementById('modalSaveBtn').addEventListener('click', () => {
-      const existingPass = getStore(STORAGE_KEYS.PASS);
-      const wantLock = lockEnabledToggle.checked;
-      const currVal = currentPassInput.value.trim();
-      const newVal = newPassInput.value.trim();
-      modalError.textContent = '';
-
-      if (!wantLock) {
-        if (existingPass && isLockEnabled() && currVal && currVal !== existingPass) {
-          modalError.textContent = 'Current password is incorrect.';
-          return;
-        }
-        setStore(STORAGE_KEYS.LOCK_ENABLED, 'false');
-        updateLockHeaderBtn();
-        closeSettingsModal();
-        return;
-      }
-
-      if (!existingPass) {
-        if (newVal.length < 3) {
-          modalError.textContent = 'Enter a password with at least 3 characters.';
-          return;
-        }
-        setStore(STORAGE_KEYS.PASS, newVal);
-        setStore(STORAGE_KEYS.LOCK_ENABLED, 'true');
-        updateLockHeaderBtn();
-        closeSettingsModal();
-      } else {
-        if (newVal) {
-          if (currVal !== existingPass) {
-            modalError.textContent = 'Current password is incorrect.';
-            return;
-          }
-          if (newVal.length < 3) {
-            modalError.textContent = 'New password must be at least 3 characters.';
-            return;
-          }
-          setStore(STORAGE_KEYS.PASS, newVal);
-        }
-        setStore(STORAGE_KEYS.LOCK_ENABLED, 'true');
-        updateLockHeaderBtn();
-        closeSettingsModal();
-      }
-    });
-
-    document.getElementById('exportBackupBtn').addEventListener('click', () => {
-      const dataStr = JSON.stringify(notes, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'quire-notes-backup.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
-
-    const importFileInput = document.getElementById('importFileInput');
-    document.getElementById('importBackupBtn').addEventListener('click', () => {
-      importFileInput.click();
-    });
-
-    importFileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const imported = JSON.parse(ev.target.result);
-          if (Array.isArray(imported)) {
-            notes = imported;
-            saveNotes();
-            renderNotes();
-            closeSettingsModal();
-          } else {
-            modalError.textContent = 'Invalid backup file format.';
-          }
-        } catch (err) {
-          modalError.textContent = 'Could not read backup file.';
-        }
-      };
-      reader.readAsText(file);
-      importFileInput.value = '';
-    });
-
-    if (isLockEnabled()) {
-      initLockScreen();
-    } else {
-      openMainList();
-    }
-  })();
-</script>
+<!-- Vault Secret Code Modal -->
+<div id="vaultCodeModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>Secret Vault Code</h3>
+    <p>Locked notes stay hidden everywhere. Type this secret code into the Search bar to unlock and view them.</p>
+    <div class="modal-field" id="currVaultField">
+      <label>Current Vault Code</label>
+      <input type="password" id="currVaultInput" class="modal-input" placeholder="Enter current code">
+    </div>
+    <div class="modal-field">
+      <label id="newVaultLabel">New Secret Vault Code</label>
+      <input type="text" id="newVaultInput" class="modal-input" placeholder="e.g. 7788 or #secret" autocomplete="off">
+    </div>
+    <div id="vaultModalErr" class="error-msg"></div>
+    <div class="modal-btns">
+      <button id="cancelVaultModal" class="btn-secondary" type="button">Cancel</button>
+      <button id="saveVaultModal" class="btn-save" type="button">Save Code</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Label Modal -->
+<div id="labelModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>Create New Label</h3>
+    <p>Organize notes with custom labels.</p>
+    <div class="modal-field">
+      <input type="text" id="newLabelNameInput" class="modal-input" placeholder="Label name (e.g. Work, Gym, Ideas)">
+    </div>
+    <div class="modal-btns">
+      <button id="cancelLabelModal" class="btn-secondary" type="button">Cancel</button>
+      <button id="saveLabelModal" class="btn-save" type="button">Create</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
 </body>
 </html>
