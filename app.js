@@ -84,7 +84,7 @@ if ('serviceWorker' in navigator) {
   // State
   let notes = [];
   let labels = [];
-  let currentFilter = 'notes'; // 'notes', 'archive', 'trash', 'vault', or 'label:<name>'
+  let currentFilter = 'notes';
   let activeNoteId = null;
   let selectedIds = new Set();
   let isGridView = getStore(KEYS.GRID) === 'true';
@@ -610,11 +610,7 @@ if ('serviceWorker' in navigator) {
       const n = notes.find(x => x.id === id);
       if (n) texts.push(formatNoteShareText(n));
     });
-    shareText(texts.join('
-
----
-
-'));
+    shareText(texts.join('\n\n---\n\n'));
     clearSelection();
   });
 
@@ -634,11 +630,9 @@ if ('serviceWorker' in navigator) {
   // Share helper
   function formatNoteShareText(n) {
     const body = n.isChecklist
-      ? n.items.map(i => (i.done ? '[x] ' : '[ ] ') + i.text).join('
-')
+      ? n.items.map(i => (i.done ? '[x] ' : '[ ] ') + i.text).join('\n')
       : n.body;
-    return (n.title ? n.title + '
-' : '') + body;
+    return (n.title ? n.title + '\n' : '') + body;
   }
 
   function shareText(text) {
@@ -719,8 +713,7 @@ if ('serviceWorker' in navigator) {
     preview.className = 'note-preview';
     if (note.isChecklist) {
       const lines = note.items.slice(0, 4).map(it => (it.done ? '☑ ' : '☐ ') + it.text);
-      preview.textContent = lines.join('
-') || 'Empty checklist';
+      preview.textContent = lines.join('\n') || 'Empty checklist';
     } else {
       preview.textContent = note.body || 'No additional text';
     }

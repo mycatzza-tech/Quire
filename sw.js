@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quire-pwa-v4';
+const CACHE_NAME = 'quire-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
