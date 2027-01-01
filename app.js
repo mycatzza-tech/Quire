@@ -1,6 +1,8 @@
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      reg.update();
+    }).catch(() => {});
   });
 }
 
@@ -15,7 +17,6 @@ if ('serviceWorker' in navigator) {
     GRID: 'quire_grid_view_v1'
   };
 
-  // Dedicated IndexedDB Storage + Persistent Storage Protection
   const DB_NAME = 'QuireDeviceDB';
   const STORE_NAME = 'app_data';
   let dbInstance = null;
@@ -24,13 +25,17 @@ if ('serviceWorker' in navigator) {
   function openDB() {
     return new Promise((resolve) => {
       if (!window.indexedDB) return resolve(null);
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = (e) => {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
-      };
-      req.onsuccess = (e) => resolve(e.target.result);
-      req.onerror = () => resolve(null);
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
     });
   }
 
@@ -41,18 +46,22 @@ if ('serviceWorker' in navigator) {
     dbInstance = await openDB();
     if (dbInstance) {
       await new Promise((resolve) => {
-        const tx = dbInstance.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).openCursor();
-        req.onsuccess = (e) => {
-          const cursor = e.target.result;
-          if (cursor) {
-            mem[cursor.key] = cursor.value;
-            cursor.continue();
-          } else {
-            resolve();
-          }
-        };
-        req.onerror = () => resolve();
+        try {
+          const tx = dbInstance.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).openCursor();
+          req.onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+              mem[cursor.key] = cursor.value;
+              cursor.continue();
+            } else {
+              resolve();
+            }
+          };
+          req.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
       });
     }
     Object.values(KEYS).forEach((k) => {
@@ -81,7 +90,6 @@ if ('serviceWorker' in navigator) {
 
   await initStorage();
 
-  // State
   let notes = [];
   let labels = [];
   let currentFilter = 'notes';
@@ -152,17 +160,16 @@ if ('serviceWorker' in navigator) {
   function saveNotes() { setStore(KEYS.NOTES, JSON.stringify(notes)); }
   function saveLabels() { setStore(KEYS.LABELS, JSON.stringify(labels)); }
 
-  // Toast helper
   let toastTimer = null;
   function showToast(msg) {
     const t = document.getElementById('toast');
+    if (!t) return;
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
-  // Theme (AMOLED Black vs Warm Light)
   const themeMeta = document.getElementById('themeColorMeta');
   const boxThemeSub = document.getElementById('boxThemeSub');
   const boxThemeIcon = document.getElementById('boxThemeIcon');
@@ -170,14 +177,14 @@ if ('serviceWorker' in navigator) {
   function applyTheme(theme) {
     if (theme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
-      themeMeta.setAttribute('content', '#000000');
-      boxThemeSub.textContent = 'AMOLED';
-      boxThemeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      if (themeMeta) themeMeta.setAttribute('content', '#000000');
+      if (boxThemeSub) boxThemeSub.textContent = 'AMOLED';
+      if (boxThemeIcon) boxThemeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
     } else {
       document.documentElement.removeAttribute('data-theme');
-      themeMeta.setAttribute('content', '#F4F1EA');
-      boxThemeSub.textContent = 'Light';
-      boxThemeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      if (themeMeta) themeMeta.setAttribute('content', '#F4F1EA');
+      if (boxThemeSub) boxThemeSub.textContent = 'Light';
+      if (boxThemeIcon) boxThemeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
     }
     setStore(KEYS.THEME, theme);
   }
@@ -189,9 +196,9 @@ if ('serviceWorker' in navigator) {
     applyTheme(isDark ? 'light' : 'dark');
   });
 
-  // Grid / Row Toggle inside Search Bar
   const viewToggleIcon = document.getElementById('viewToggleIcon');
   function updateGridIcon() {
+    if (!viewToggleIcon) return;
     if (isGridView) {
       viewToggleIcon.innerHTML = '<line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>';
     } else {
@@ -207,7 +214,6 @@ if ('serviceWorker' in navigator) {
     renderNotes();
   });
 
-  // Views & Mobile Back Button Navigation
   const lockView = document.getElementById('lockView');
   const listView = document.getElementById('listView');
   const editorView = document.getElementById('editorView');
@@ -215,8 +221,8 @@ if ('serviceWorker' in navigator) {
   const drawerBackdrop = document.getElementById('drawerBackdrop');
 
   function showView(v) {
-    [lockView, listView, editorView].forEach(el => el.classList.remove('active'));
-    v.classList.add('active');
+    [lockView, listView, editorView].forEach(el => { if (el) el.classList.remove('active'); });
+    if (v) v.classList.add('active');
   }
 
   function openDrawer() {
@@ -275,7 +281,6 @@ if ('serviceWorker' in navigator) {
     }
   });
 
-  // App Lock Screen
   function isAppLockOn() {
     return getStore(KEYS.APP_LOCK_ON) === 'true' && Boolean(getStore(KEYS.APP_PASS));
   }
@@ -304,13 +309,11 @@ if ('serviceWorker' in navigator) {
     if (e.key === 'Enter') document.getElementById('lockSubmitBtn').click();
   });
 
-  // Sidebar 6 Boxes Logic
   function syncDrawerStatus() {
     document.getElementById('boxAppLockSub').textContent = isAppLockOn() ? 'ON' : 'OFF';
     document.getElementById('boxVaultSub').textContent = getStore(KEYS.VAULT_CODE) ? 'Set' : 'Not set';
   }
 
-  // Box 2: App Lock Modal
   const appLockModal = document.getElementById('appLockModal');
   const appLockToggle = document.getElementById('appLockToggle');
 
@@ -383,7 +386,6 @@ if ('serviceWorker' in navigator) {
     showToast('App Lock enabled');
   });
 
-  // Box 3: Secret Vault Code Modal
   const vaultCodeModal = document.getElementById('vaultCodeModal');
   document.getElementById('boxVaultCodeBtn').addEventListener('click', () => {
     closeDrawer(true);
@@ -423,7 +425,6 @@ if ('serviceWorker' in navigator) {
     showToast('Vault code saved');
   });
 
-  // Box 4 & 5: Export & Import Notes
   document.getElementById('boxExportBtn').addEventListener('click', () => {
     closeDrawer(true);
     const payload = JSON.stringify({ notes, labels }, null, 2);
@@ -473,7 +474,6 @@ if ('serviceWorker' in navigator) {
     importFileInput.value = '';
   });
 
-  // Box 6: Lock Now
   document.getElementById('boxLockNowBtn').addEventListener('click', () => {
     closeDrawer(true);
     if (!getStore(KEYS.APP_PASS)) {
@@ -487,7 +487,6 @@ if ('serviceWorker' in navigator) {
     }
   });
 
-  // Drawer Navigation & Labels
   function setNavFilter(filter) {
     currentFilter = filter;
     clearSelection();
@@ -548,7 +547,6 @@ if ('serviceWorker' in navigator) {
     labelModal.classList.remove('open');
   });
 
-  // Long-Press Multi-Select Bar
   const normalTopBar = document.getElementById('normalTopBar');
   const selectionBar = document.getElementById('selectionBar');
   const selectedCountText = document.getElementById('selectedCountText');
@@ -627,7 +625,6 @@ if ('serviceWorker' in navigator) {
     clearSelection();
   });
 
-  // Share helper
   function formatNoteShareText(n) {
     const body = n.isChecklist
       ? n.items.map(i => (i.done ? '[x] ' : '[ ] ') + i.text).join('\n')
@@ -643,7 +640,6 @@ if ('serviceWorker' in navigator) {
     }
   }
 
-  // Rendering Notes & Search (including Secret Vault Code trigger)
   const searchInput = document.getElementById('searchInput');
   const notesContainer = document.getElementById('notesContainer');
   const notesCount = document.getElementById('notesCount');
@@ -663,7 +659,6 @@ if ('serviceWorker' in navigator) {
     const leftGroup = document.createElement('div');
     leftGroup.className = 'note-left-group';
 
-    // Left Eye-Off / Archive button
     const hideBtn = document.createElement('button');
     hideBtn.type = 'button';
     hideBtn.className = 'card-mini-btn';
@@ -691,7 +686,6 @@ if ('serviceWorker' in navigator) {
     date.className = 'note-date';
     date.textContent = formatDate(note.updatedAt);
 
-    // Right Pin button
     const pinBtn = document.createElement('button');
     pinBtn.type = 'button';
     pinBtn.className = 'card-mini-btn' + (note.pinned ? ' pinned' : '');
@@ -728,7 +722,6 @@ if ('serviceWorker' in navigator) {
       card.appendChild(chip);
     }
 
-    // Long-press detection for selection
     let pressTimer = null;
     let didLongPress = false;
 
@@ -836,7 +829,6 @@ if ('serviceWorker' in navigator) {
 
   searchInput.addEventListener('input', renderNotes);
 
-  // Editor Logic (Notes + Checklists + Vault Lock)
   const editorTitle = document.getElementById('editorTitle');
   const editorBody = document.getElementById('editorBody');
   const editorDate = document.getElementById('editorDate');
