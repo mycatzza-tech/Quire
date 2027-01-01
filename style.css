@@ -140,6 +140,30 @@ input, textarea { user-select: text; }
 .btn-checklist { background-color: var(--surface); border: 1px solid var(--border); color: var(--text-primary); }
 .btn-newnote { background-color: var(--accent); border: none; color: var(--accent-text); }
 
+.trash-notice {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.empty-trash-btn {
+  background: none;
+  border: none;
+  color: var(--danger);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .section-meta {
   font-size: 12.5px;
   font-weight: 500;
@@ -201,9 +225,10 @@ input, textarea { user-select: text; }
 .note-preview {
   font-size: 13.5px;
   color: var(--text-secondary);
-  line-height: 1.4;
+  line-height: 1.45;
+  white-space: pre-line;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
   word-break: break-word;
@@ -221,7 +246,7 @@ input, textarea { user-select: text; }
 }
 
 .grid-view .note-date { display: none; }
-.grid-view .note-preview { -webkit-line-clamp: 5; }
+.grid-view .note-preview { -webkit-line-clamp: 6; }
 .empty-state { text-align: center; padding: 44px 20px; color: var(--text-muted); font-size: 14.5px; }
 
 .view { display: none; flex-direction: column; flex: 1; }
@@ -253,6 +278,21 @@ input, textarea { user-select: text; }
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
+}
+
+.restore-pill-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   cursor: pointer;
 }
 
@@ -388,6 +428,21 @@ input, textarea { user-select: text; }
   color: var(--text-secondary);
 }
 
+.drawer-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drawer-head-btn {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .drawer-item {
   width: 100%;
   display: flex;
@@ -406,6 +461,48 @@ input, textarea { user-select: text; }
 }
 .drawer-item:active { background-color: var(--surface-hover); }
 .drawer-item.active-nav { background-color: var(--accent); color: var(--accent-text); }
+
+.label-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  margin-bottom: 6px;
+  gap: 8px;
+}
+
+.label-edit-name {
+  font-size: 14px;
+  font-weight: 500;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label-edit-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mini-order-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+}
 
 /* Lock Screen & Modals */
 .lock-screen { justify-content: center; align-items: center; text-align: center; padding-bottom: 60px; }

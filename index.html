@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#F4F1EA" id="themeColorMeta">
+<meta name="theme-color" content="#000000" id="themeColorMeta">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Quire">
@@ -53,6 +53,9 @@
         <span id="selectedCountText">1 selected</span>
       </div>
       <div class="selection-actions">
+        <button id="selRestoreBtn" class="bar-icon-btn" title="Restore from Trash" aria-label="Restore" style="display:none;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+        </button>
         <button id="selLockBtn" class="bar-icon-btn" title="Lock to Vault" aria-label="Lock to Vault">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
         </button>
@@ -80,6 +83,12 @@
       </button>
     </div>
 
+    <!-- Trash 30-Day Banner -->
+    <div id="trashBanner" class="trash-notice" style="display:none;">
+      <span>Notes in the trash will be deleted after 30 days.</span>
+      <button id="emptyTrashBtn" class="empty-trash-btn" type="button">Empty trash</button>
+    </div>
+
     <div class="section-meta">
       <span id="currentSectionTitle">Notes</span>
       <span id="notesCount">0 notes</span>
@@ -96,6 +105,10 @@
         Back
       </button>
       <div class="editor-actions">
+        <button id="editorRestoreBtn" class="restore-pill-btn" style="display:none;" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+          Restore
+        </button>
         <button id="editorVaultBtn" class="icon-btn" title="Lock in Vault" aria-label="Lock in Vault">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
         </button>
@@ -135,7 +148,7 @@
     <button id="boxThemeBtn" class="quick-box" type="button">
       <svg id="boxThemeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
       <span>Theme</span>
-      <small id="boxThemeSub">Light</small>
+      <small id="boxThemeSub">AMOLED</small>
     </button>
     <button id="boxAppLockBtn" class="quick-box" type="button">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
@@ -145,7 +158,7 @@
     <button id="boxVaultCodeBtn" class="quick-box" type="button">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg>
       <span>Vault Code</span>
-      <small id="boxVaultSub">Not set</small>
+      <small id="boxVaultSub">OFF</small>
     </button>
     <button id="boxExportBtn" class="quick-box" type="button">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
@@ -174,7 +187,10 @@
   <div class="drawer-divider"></div>
   <div class="drawer-section-head">
     <span>Labels</span>
-    <button id="createLabelBtn" type="button" style="background:none;border:none;color:var(--text-primary);font-size:12px;font-weight:600;cursor:pointer;">+ New</button>
+    <div class="drawer-head-actions">
+      <button id="editLabelsBtn" class="drawer-head-btn" type="button">Edit</button>
+      <button id="createLabelBtn" class="drawer-head-btn" type="button">+ New</button>
+    </div>
   </div>
   <div id="drawerLabelsList"></div>
 
@@ -185,7 +201,7 @@
   </button>
   <button class="drawer-item" data-nav="trash" type="button">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-    Deleted
+    Trash
   </button>
 </aside>
 
@@ -222,23 +238,35 @@
   </div>
 </div>
 
-<!-- Vault Secret Code Modal -->
+<!-- Vault Secret Code Modal (with ON/OFF toggle) -->
 <div id="vaultCodeModal" class="modal-backdrop">
   <div class="modal-box">
     <h3>Secret Vault Code</h3>
-    <p>Locked notes stay hidden everywhere. Type this secret code into the Search bar to unlock and view them.</p>
-    <div class="modal-field" id="currVaultField">
-      <label>Current Vault Code</label>
-      <input type="password" id="currVaultInput" class="modal-input" placeholder="Enter current code">
+    <p>Locked notes stay hidden everywhere. Type this secret code into the Search bar to view them.</p>
+    <div class="toggle-row">
+      <div>
+        <div style="font-size:14.5px;font-weight:600;">Enable Secret Vault</div>
+        <div id="vaultSubText" style="font-size:12px;color:var(--text-secondary);">Currently OFF</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="vaultEnabledToggle">
+        <span class="slider"></span>
+      </label>
     </div>
-    <div class="modal-field">
-      <label id="newVaultLabel">New Secret Vault Code</label>
-      <input type="text" id="newVaultInput" class="modal-input" placeholder="e.g. 7788 or #secret" autocomplete="off">
+    <div id="vaultPassBox">
+      <div class="modal-field" id="currVaultField">
+        <label>Current Vault Code</label>
+        <input type="password" id="currVaultInput" class="modal-input" placeholder="Enter current code">
+      </div>
+      <div class="modal-field">
+        <label id="newVaultLabel">New Secret Vault Code</label>
+        <input type="text" id="newVaultInput" class="modal-input" placeholder="e.g. 7788 or #secret" autocomplete="off">
+      </div>
     </div>
     <div id="vaultModalErr" class="error-msg"></div>
     <div class="modal-btns">
       <button id="cancelVaultModal" class="btn-secondary" type="button">Cancel</button>
-      <button id="saveVaultModal" class="btn-save" type="button">Save Code</button>
+      <button id="saveVaultModal" class="btn-save" type="button">Save</button>
     </div>
   </div>
 </div>

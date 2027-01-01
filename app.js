@@ -13,10 +13,12 @@ if ('serviceWorker' in navigator) {
     APP_PASS: 'quire_pass_v1',
     APP_LOCK_ON: 'quire_lock_enabled_v1',
     VAULT_CODE: 'quire_vault_code_v1',
+    VAULT_ON: 'quire_vault_enabled_v1',
     THEME: 'quire_theme_v1',
     GRID: 'quire_grid_view_v1'
   };
 
+  const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
   const DB_NAME = 'QuireDeviceDB';
   const STORE_NAME = 'app_data';
   let dbInstance = null;
@@ -96,6 +98,7 @@ if ('serviceWorker' in navigator) {
   let activeNoteId = null;
   let selectedIds = new Set();
   let isGridView = getStore(KEYS.GRID) === 'true';
+  let isEditingLabels = false;
 
   const defaultNotes = [
     {
@@ -106,6 +109,7 @@ if ('serviceWorker' in navigator) {
       isChecklist: false,
       label: '',
       updatedAt: Date.now(),
+      trashedAt: null,
       pinned: true,
       archived: false,
       trashed: false,
@@ -123,6 +127,7 @@ if ('serviceWorker' in navigator) {
       isChecklist: true,
       label: '',
       updatedAt: Date.now() - 86400000,
+      trashedAt: null,
       pinned: false,
       archived: false,
       trashed: false,
@@ -134,17 +139,21 @@ if ('serviceWorker' in navigator) {
     try {
       const rawN = getStore(KEYS.NOTES);
       notes = rawN ? JSON.parse(rawN) : defaultNotes;
-      notes = notes.map(n => ({
-        items: [],
-        isChecklist: false,
-        label: '',
-        pinned: false,
-        archived: false,
-        trashed: false,
-        locked: false,
-        ...n
-      }));
-      if (!rawN) saveNotes();
+      const now = Date.now();
+      notes = notes
+        .map(n => ({
+          items: [],
+          isChecklist: false,
+          label: '',
+          pinned: false,
+          archived: false,
+          trashed: false,
+          trashedAt: n.trashed ? (n.trashedAt || now) : null,
+          locked: false,
+          ...n
+        }))
+        .filter(n => !(n.trashed && n.trashedAt && (now - n.trashedAt > THIRTY_DAYS_MS)));
+      saveNotes();
     } catch (e) {
       notes = defaultNotes;
     }
@@ -214,6 +223,7 @@ if ('serviceWorker' in navigator) {
     renderNotes();
   });
 
+  // Views & Unified Android Back Button Navigation
   const lockView = document.getElementById('lockView');
   const listView = document.getElementById('listView');
   const editorView = document.getElementById('editorView');
@@ -225,22 +235,35 @@ if ('serviceWorker' in navigator) {
     if (v) v.classList.add('active');
   }
 
+  function pushNavHistory(stateObj) {
+    history.pushState(stateObj, '');
+  }
+
   function openDrawer() {
+    isEditingLabels = false;
+    document.getElementById('editLabelsBtn').textContent = 'Edit';
     syncDrawerStatus();
     renderDrawerLabels();
     drawerBackdrop.classList.add('open');
     drawerPanel.classList.add('open');
-    history.pushState({ ui: 'drawer' }, '');
+    pushNavHistory({ layer: 'drawer' });
   }
 
-  function closeDrawer(fromPop) {
+  function closeDrawerUI() {
     drawerBackdrop.classList.remove('open');
     drawerPanel.classList.remove('open');
-    if (!fromPop && history.state && history.state.ui === 'drawer') history.back();
+    isEditingLabels = false;
+    document.getElementById('editLabelsBtn').textContent = 'Edit';
   }
 
   document.getElementById('menuBtn').addEventListener('click', openDrawer);
-  drawerBackdrop.addEventListener('click', () => closeDrawer(false));
+  drawerBackdrop.addEventListener('click', () => {
+    if (history.state && history.state.layer === 'drawer') {
+      history.back();
+    } else {
+      closeDrawerUI();
+    }
+  });
 
   function exitEditorToList() {
     if (activeNoteId) {
@@ -269,20 +292,33 @@ if ('serviceWorker' in navigator) {
       return;
     }
     if (drawerPanel.classList.contains('open')) {
-      closeDrawer(true);
+      closeDrawerUI();
       return;
     }
     if (selectedIds.size > 0) {
-      clearSelection();
+      clearSelectionUI();
       return;
     }
     if (editorView.classList.contains('active')) {
       exitEditorToList();
+      return;
+    }
+    if (currentFilter !== 'notes') {
+      searchInput.value = '';
+      applyNavFilter('notes');
     }
   });
 
+  // App Lock & Vault Status
   function isAppLockOn() {
     return getStore(KEYS.APP_LOCK_ON) === 'true' && Boolean(getStore(KEYS.APP_PASS));
+  }
+
+  function isVaultOn() {
+    const code = getStore(KEYS.VAULT_CODE);
+    const flag = getStore(KEYS.VAULT_ON);
+    if (!code) return false;
+    return flag === null ? true : flag === 'true';
   }
 
   function showAppLockScreen() {
@@ -311,9 +347,10 @@ if ('serviceWorker' in navigator) {
 
   function syncDrawerStatus() {
     document.getElementById('boxAppLockSub').textContent = isAppLockOn() ? 'ON' : 'OFF';
-    document.getElementById('boxVaultSub').textContent = getStore(KEYS.VAULT_CODE) ? 'Set' : 'Not set';
+    document.getElementById('boxVaultSub').textContent = isVaultOn() ? 'ON' : 'OFF';
   }
 
+  // Box 2: App Lock Modal
   const appLockModal = document.getElementById('appLockModal');
   const appLockToggle = document.getElementById('appLockToggle');
 
@@ -329,20 +366,23 @@ if ('serviceWorker' in navigator) {
   appLockToggle.addEventListener('change', syncAppLockModalUI);
 
   document.getElementById('boxAppLockBtn').addEventListener('click', () => {
-    closeDrawer(true);
+    closeDrawerUI();
     appLockToggle.checked = isAppLockOn();
     document.getElementById('currAppPassInput').value = '';
     document.getElementById('newAppPassInput').value = '';
     document.getElementById('appLockModalErr').textContent = '';
     syncAppLockModalUI();
     appLockModal.classList.add('open');
-    history.pushState({ ui: 'modal' }, '');
   });
 
-  document.getElementById('cancelAppLockModal').addEventListener('click', () => {
-    appLockModal.classList.remove('open');
-    if (history.state && history.state.ui === 'modal') history.back();
-  });
+  function closeModalSafe(modalEl) {
+    modalEl.classList.remove('open');
+    if (history.state && history.state.layer === 'drawer') {
+      history.back();
+    }
+  }
+
+  document.getElementById('cancelAppLockModal').addEventListener('click', () => closeModalSafe(appLockModal));
 
   document.getElementById('saveAppLockModal').addEventListener('click', () => {
     const wantOn = appLockToggle.checked;
@@ -355,7 +395,7 @@ if ('serviceWorker' in navigator) {
     if (!wantOn) {
       setStore(KEYS.APP_LOCK_ON, 'false');
       syncDrawerStatus();
-      appLockModal.classList.remove('open');
+      closeModalSafe(appLockModal);
       showToast('App Lock turned OFF');
       return;
     }
@@ -382,51 +422,85 @@ if ('serviceWorker' in navigator) {
       setStore(KEYS.APP_LOCK_ON, 'true');
     }
     syncDrawerStatus();
-    appLockModal.classList.remove('open');
+    closeModalSafe(appLockModal);
     showToast('App Lock enabled');
   });
 
+  // Box 3: Vault Code Modal (with ON/OFF toggle)
   const vaultCodeModal = document.getElementById('vaultCodeModal');
-  document.getElementById('boxVaultCodeBtn').addEventListener('click', () => {
-    closeDrawer(true);
+  const vaultEnabledToggle = document.getElementById('vaultEnabledToggle');
+
+  function syncVaultModalUI() {
+    const on = vaultEnabledToggle.checked;
     const hasVault = Boolean(getStore(KEYS.VAULT_CODE));
-    document.getElementById('currVaultField').style.display = hasVault ? 'block' : 'none';
-    document.getElementById('newVaultLabel').textContent = hasVault ? 'New Secret Vault Code' : 'Create Secret Vault Code';
+    document.getElementById('vaultSubText').textContent = on ? 'Hidden notes unlock via Search' : 'Currently OFF (locked notes visible)';
+    document.getElementById('vaultPassBox').style.display = on ? 'block' : 'none';
+    document.getElementById('currVaultField').style.display = (on && hasVault) ? 'block' : 'none';
+    document.getElementById('newVaultLabel').textContent = hasVault ? 'New Secret Vault Code (optional)' : 'Create Secret Vault Code';
+  }
+
+  vaultEnabledToggle.addEventListener('change', syncVaultModalUI);
+
+  document.getElementById('boxVaultCodeBtn').addEventListener('click', () => {
+    closeDrawerUI();
+    vaultEnabledToggle.checked = isVaultOn();
     document.getElementById('currVaultInput').value = '';
     document.getElementById('newVaultInput').value = '';
     document.getElementById('vaultModalErr').textContent = '';
+    syncVaultModalUI();
     vaultCodeModal.classList.add('open');
-    history.pushState({ ui: 'modal' }, '');
   });
 
-  document.getElementById('cancelVaultModal').addEventListener('click', () => {
-    vaultCodeModal.classList.remove('open');
-    if (history.state && history.state.ui === 'modal') history.back();
-  });
+  document.getElementById('cancelVaultModal').addEventListener('click', () => closeModalSafe(vaultCodeModal));
 
   document.getElementById('saveVaultModal').addEventListener('click', () => {
+    const wantOn = vaultEnabledToggle.checked;
     const existing = getStore(KEYS.VAULT_CODE);
     const curr = document.getElementById('currVaultInput').value.trim();
     const next = document.getElementById('newVaultInput').value.trim();
     const err = document.getElementById('vaultModalErr');
     err.textContent = '';
 
-    if (existing && curr !== existing) {
-      err.textContent = 'Current vault code is incorrect.';
+    if (!wantOn) {
+      setStore(KEYS.VAULT_ON, 'false');
+      syncDrawerStatus();
+      closeModalSafe(vaultCodeModal);
+      renderNotes();
+      showToast('Secret Vault turned OFF');
       return;
     }
-    if (next.length < 3) {
-      err.textContent = 'Code must be at least 3 characters.';
-      return;
+
+    if (!existing) {
+      if (next.length < 3) {
+        err.textContent = 'Code must be at least 3 characters.';
+        return;
+      }
+      setStore(KEYS.VAULT_CODE, next);
+      setStore(KEYS.VAULT_ON, 'true');
+    } else {
+      if (next) {
+        if (curr !== existing) {
+          err.textContent = 'Current vault code is incorrect.';
+          return;
+        }
+        if (next.length < 3) {
+          err.textContent = 'New code must be at least 3 characters.';
+          return;
+        }
+        setStore(KEYS.VAULT_CODE, next);
+      }
+      setStore(KEYS.VAULT_ON, 'true');
     }
-    setStore(KEYS.VAULT_CODE, next);
     syncDrawerStatus();
-    vaultCodeModal.classList.remove('open');
-    showToast('Vault code saved');
+    closeModalSafe(vaultCodeModal);
+    renderNotes();
+    showToast('Secret Vault enabled');
   });
 
+  // Box 4 & 5: Export & Import Notes
   document.getElementById('boxExportBtn').addEventListener('click', () => {
-    closeDrawer(true);
+    closeDrawerUI();
+    if (history.state && history.state.layer === 'drawer') history.back();
     const payload = JSON.stringify({ notes, labels }, null, 2);
     const blob = new Blob([payload], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -442,7 +516,8 @@ if ('serviceWorker' in navigator) {
 
   const importFileInput = document.getElementById('importFileInput');
   document.getElementById('boxImportBtn').addEventListener('click', () => {
-    closeDrawer(true);
+    closeDrawerUI();
+    if (history.state && history.state.layer === 'drawer') history.back();
     importFileInput.click();
   });
 
@@ -474,8 +549,9 @@ if ('serviceWorker' in navigator) {
     importFileInput.value = '';
   });
 
+  // Box 6: Lock Now
   document.getElementById('boxLockNowBtn').addEventListener('click', () => {
-    closeDrawer(true);
+    closeDrawerUI();
     if (!getStore(KEYS.APP_PASS)) {
       appLockToggle.checked = true;
       syncAppLockModalUI();
@@ -487,28 +563,127 @@ if ('serviceWorker' in navigator) {
     }
   });
 
-  function setNavFilter(filter) {
+  // Drawer Navigation & Labels Reordering
+  function applyNavFilter(filter) {
     currentFilter = filter;
-    clearSelection();
+    clearSelectionUI();
     document.querySelectorAll('.drawer-item').forEach(btn => {
       btn.classList.toggle('active-nav', btn.dataset.nav === filter);
     });
     const splitRow = document.getElementById('actionSplitRow');
+    const trashBanner = document.getElementById('trashBanner');
     splitRow.style.display = (filter === 'notes' || filter.startsWith('label:')) ? 'grid' : 'none';
+    trashBanner.style.display = (filter === 'trash') ? 'flex' : 'none';
     renderNotes();
+  }
+
+  function navigateToSection(filter) {
+    closeDrawerUI();
+    searchInput.value = '';
+    applyNavFilter(filter);
+    if (filter !== 'notes') {
+      pushNavHistory({ layer: 'section', filter });
+    }
   }
 
   document.querySelectorAll('.drawer-item[data-nav]').forEach(btn => {
     btn.addEventListener('click', () => {
-      closeDrawer(true);
-      document.getElementById('searchInput').value = '';
-      setNavFilter(btn.dataset.nav);
+      navigateToSection(btn.dataset.nav);
     });
+  });
+
+  document.getElementById('emptyTrashBtn').addEventListener('click', () => {
+    notes = notes.filter(n => !n.trashed);
+    saveNotes();
+    renderNotes();
+    showToast('Trash emptied');
+  });
+
+  document.getElementById('editLabelsBtn').addEventListener('click', () => {
+    isEditingLabels = !isEditingLabels;
+    document.getElementById('editLabelsBtn').textContent = isEditingLabels ? 'Done' : 'Edit';
+    renderDrawerLabels();
   });
 
   function renderDrawerLabels() {
     const list = document.getElementById('drawerLabelsList');
     list.innerHTML = '';
+
+    if (isEditingLabels) {
+      if (labels.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'font-size:12.5px;color:var(--text-muted);padding:6px 10px;';
+        empty.textContent = 'No labels yet.';
+        list.appendChild(empty);
+        return;
+      }
+      labels.forEach((lbl, idx) => {
+        const row = document.createElement('div');
+        row.className = 'label-edit-row';
+
+        const name = document.createElement('span');
+        name.className = 'label-edit-name';
+        name.textContent = lbl;
+
+        const btns = document.createElement('div');
+        btns.className = 'label-edit-btns';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'mini-order-btn';
+        upBtn.innerHTML = '&uarr;';
+        upBtn.disabled = idx === 0;
+        upBtn.style.opacity = idx === 0 ? '0.35' : '1';
+        upBtn.addEventListener('click', () => {
+          if (idx > 0) {
+            const temp = labels[idx - 1];
+            labels[idx - 1] = labels[idx];
+            labels[idx] = temp;
+            saveLabels();
+            renderDrawerLabels();
+          }
+        });
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'mini-order-btn';
+        downBtn.innerHTML = '&darr;';
+        downBtn.disabled = idx === labels.length - 1;
+        downBtn.style.opacity = idx === labels.length - 1 ? '0.35' : '1';
+        downBtn.addEventListener('click', () => {
+          if (idx < labels.length - 1) {
+            const temp = labels[idx + 1];
+            labels[idx + 1] = labels[idx];
+            labels[idx] = temp;
+            saveLabels();
+            renderDrawerLabels();
+          }
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-order-btn';
+        delBtn.style.color = 'var(--danger)';
+        delBtn.innerHTML = '&times;';
+        delBtn.addEventListener('click', () => {
+          const removed = labels.splice(idx, 1)[0];
+          notes.forEach(n => { if (n.label === removed) n.label = ''; });
+          saveLabels();
+          saveNotes();
+          if (currentFilter === 'label:' + removed) applyNavFilter('notes');
+          renderDrawerLabels();
+        });
+
+        btns.appendChild(upBtn);
+        btns.appendChild(downBtn);
+        btns.appendChild(delBtn);
+        row.appendChild(name);
+        row.appendChild(btns);
+        list.appendChild(row);
+      });
+      return;
+    }
+
     labels.forEach(lbl => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -516,9 +691,7 @@ if ('serviceWorker' in navigator) {
       btn.dataset.nav = 'label:' + lbl;
       btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>' + lbl;
       btn.addEventListener('click', () => {
-        closeDrawer(true);
-        document.getElementById('searchInput').value = '';
-        setNavFilter('label:' + lbl);
+        navigateToSection('label:' + lbl);
       });
       list.appendChild(btn);
     });
@@ -526,16 +699,12 @@ if ('serviceWorker' in navigator) {
 
   const labelModal = document.getElementById('labelModal');
   document.getElementById('createLabelBtn').addEventListener('click', () => {
-    closeDrawer(true);
+    closeDrawerUI();
     document.getElementById('newLabelNameInput').value = '';
     labelModal.classList.add('open');
-    history.pushState({ ui: 'modal' }, '');
   });
 
-  document.getElementById('cancelLabelModal').addEventListener('click', () => {
-    labelModal.classList.remove('open');
-    if (history.state && history.state.ui === 'modal') history.back();
-  });
+  document.getElementById('cancelLabelModal').addEventListener('click', () => closeModalSafe(labelModal));
 
   document.getElementById('saveLabelModal').addEventListener('click', () => {
     const name = document.getElementById('newLabelNameInput').value.trim();
@@ -544,18 +713,23 @@ if ('serviceWorker' in navigator) {
       saveLabels();
       showToast('Label "' + name + '" created');
     }
-    labelModal.classList.remove('open');
+    closeModalSafe(labelModal);
   });
 
+  // Long-Press Multi-Select Bar
   const normalTopBar = document.getElementById('normalTopBar');
   const selectionBar = document.getElementById('selectionBar');
   const selectedCountText = document.getElementById('selectedCountText');
+  const selRestoreBtn = document.getElementById('selRestoreBtn');
 
   function updateSelectionUI() {
     if (selectedIds.size > 0) {
       normalTopBar.style.display = 'none';
       selectionBar.classList.add('active');
       selectedCountText.textContent = selectedIds.size + ' selected';
+      selRestoreBtn.style.display = (currentFilter === 'trash') ? 'flex' : 'none';
+      document.getElementById('selLockBtn').style.display = (currentFilter === 'trash') ? 'none' : 'flex';
+      document.getElementById('selArchiveBtn').style.display = (currentFilter === 'trash') ? 'none' : 'flex';
     } else {
       selectionBar.classList.remove('active');
       normalTopBar.style.display = 'flex';
@@ -563,24 +737,45 @@ if ('serviceWorker' in navigator) {
   }
 
   function toggleSelectNote(id) {
+    const wasEmpty = selectedIds.size === 0;
     if (selectedIds.has(id)) selectedIds.delete(id);
     else selectedIds.add(id);
+    if (wasEmpty && selectedIds.size > 0) {
+      pushNavHistory({ layer: 'select' });
+    }
     updateSelectionUI();
     renderNotes();
   }
 
-  function clearSelection() {
+  function clearSelectionUI() {
     selectedIds.clear();
     updateSelectionUI();
     renderNotes();
   }
 
-  document.getElementById('closeSelectBtn').addEventListener('click', clearSelection);
+  document.getElementById('closeSelectBtn').addEventListener('click', () => {
+    if (history.state && history.state.layer === 'select') history.back();
+    else clearSelectionUI();
+  });
+
+  selRestoreBtn.addEventListener('click', () => {
+    selectedIds.forEach(id => {
+      const n = notes.find(x => x.id === id);
+      if (n) {
+        n.trashed = false;
+        n.trashedAt = null;
+      }
+    });
+    saveNotes();
+    showToast('Notes restored');
+    if (history.state && history.state.layer === 'select') history.back();
+    else clearSelectionUI();
+  });
 
   document.getElementById('selLockBtn').addEventListener('click', () => {
-    if (!getStore(KEYS.VAULT_CODE)) {
-      clearSelection();
-      showToast('Set a Vault Code in the menu first');
+    if (!isVaultOn()) {
+      clearSelectionUI();
+      showToast('Enable Secret Vault in menu first');
       return;
     }
     selectedIds.forEach(id => {
@@ -589,7 +784,8 @@ if ('serviceWorker' in navigator) {
     });
     saveNotes();
     showToast('Updated Vault lock');
-    clearSelection();
+    if (history.state && history.state.layer === 'select') history.back();
+    else clearSelectionUI();
   });
 
   document.getElementById('selArchiveBtn').addEventListener('click', () => {
@@ -599,7 +795,8 @@ if ('serviceWorker' in navigator) {
     });
     saveNotes();
     showToast(currentFilter === 'archive' ? 'Unarchived' : 'Archived');
-    clearSelection();
+    if (history.state && history.state.layer === 'select') history.back();
+    else clearSelectionUI();
   });
 
   document.getElementById('selShareBtn').addEventListener('click', () => {
@@ -609,7 +806,8 @@ if ('serviceWorker' in navigator) {
       if (n) texts.push(formatNoteShareText(n));
     });
     shareText(texts.join('\n\n---\n\n'));
-    clearSelection();
+    if (history.state && history.state.layer === 'select') history.back();
+    else clearSelectionUI();
   });
 
   document.getElementById('selDeleteBtn').addEventListener('click', () => {
@@ -617,12 +815,16 @@ if ('serviceWorker' in navigator) {
       const idx = notes.findIndex(x => x.id === id);
       if (idx !== -1) {
         if (notes[idx].trashed) notes.splice(idx, 1);
-        else notes[idx].trashed = true;
+        else {
+          notes[idx].trashed = true;
+          notes[idx].trashedAt = Date.now();
+        }
       }
     });
     saveNotes();
-    showToast(currentFilter === 'trash' ? 'Permanently deleted' : 'Moved to Deleted');
-    clearSelection();
+    showToast(currentFilter === 'trash' ? 'Permanently deleted' : 'Moved to Trash');
+    if (history.state && history.state.layer === 'select') history.back();
+    else clearSelectionUI();
   });
 
   function formatNoteShareText(n) {
@@ -640,6 +842,7 @@ if ('serviceWorker' in navigator) {
     }
   }
 
+  // Rendering Notes & Search
   const searchInput = document.getElementById('searchInput');
   const notesContainer = document.getElementById('notesContainer');
   const notesCount = document.getElementById('notesCount');
@@ -659,24 +862,25 @@ if ('serviceWorker' in navigator) {
     const leftGroup = document.createElement('div');
     leftGroup.className = 'note-left-group';
 
-    const hideBtn = document.createElement('button');
-    hideBtn.type = 'button';
-    hideBtn.className = 'card-mini-btn';
-    hideBtn.title = note.archived ? 'Unhide note' : 'Archive / Hide';
-    hideBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
-    hideBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      note.archived = !note.archived;
-      saveNotes();
-      renderNotes();
-      showToast(note.archived ? 'Note archived' : 'Note restored');
-    });
+    if (!note.trashed) {
+      const hideBtn = document.createElement('button');
+      hideBtn.type = 'button';
+      hideBtn.className = 'card-mini-btn';
+      hideBtn.title = note.archived ? 'Unhide note' : 'Archive / Hide';
+      hideBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+      hideBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        note.archived = !note.archived;
+        saveNotes();
+        renderNotes();
+        showToast(note.archived ? 'Note archived' : 'Note restored');
+      });
+      leftGroup.appendChild(hideBtn);
+    }
 
     const title = document.createElement('div');
     title.className = 'note-title';
     title.textContent = note.title || (note.isChecklist ? 'Checklist' : 'Untitled');
-
-    leftGroup.appendChild(hideBtn);
     leftGroup.appendChild(title);
 
     const rightMeta = document.createElement('div');
@@ -685,28 +889,30 @@ if ('serviceWorker' in navigator) {
     const date = document.createElement('span');
     date.className = 'note-date';
     date.textContent = formatDate(note.updatedAt);
-
-    const pinBtn = document.createElement('button');
-    pinBtn.type = 'button';
-    pinBtn.className = 'card-mini-btn' + (note.pinned ? ' pinned' : '');
-    pinBtn.title = note.pinned ? 'Unpin' : 'Pin';
-    pinBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + (note.pinned ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>';
-    pinBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      note.pinned = !note.pinned;
-      saveNotes();
-      renderNotes();
-    });
-
     rightMeta.appendChild(date);
-    rightMeta.appendChild(pinBtn);
+
+    if (!note.trashed) {
+      const pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = 'card-mini-btn' + (note.pinned ? ' pinned' : '');
+      pinBtn.title = note.pinned ? 'Unpin' : 'Pin';
+      pinBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + (note.pinned ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>';
+      pinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        note.pinned = !note.pinned;
+        saveNotes();
+        renderNotes();
+      });
+      rightMeta.appendChild(pinBtn);
+    }
+
     top.appendChild(leftGroup);
     top.appendChild(rightMeta);
 
     const preview = document.createElement('div');
     preview.className = 'note-preview';
     if (note.isChecklist) {
-      const lines = note.items.slice(0, 4).map(it => (it.done ? '☑ ' : '☐ ') + it.text);
+      const lines = note.items.slice(0, 5).map(it => (it.done ? '☑ ' : '☐ ') + it.text);
       preview.textContent = lines.join('\n') || 'Empty checklist';
     } else {
       preview.textContent = note.body || 'No additional text';
@@ -750,8 +956,9 @@ if ('serviceWorker' in navigator) {
 
   function renderNotes() {
     const rawQuery = searchInput.value.trim();
+    const vaultActive = isVaultOn();
     const vaultCode = getStore(KEYS.VAULT_CODE);
-    const isVaultUnlock = vaultCode && rawQuery === vaultCode;
+    const isVaultUnlock = vaultActive && vaultCode && rawQuery === vaultCode;
 
     let visible = [];
     if (isVaultUnlock) {
@@ -759,19 +966,20 @@ if ('serviceWorker' in navigator) {
       visible = notes.filter(n => n.locked && !n.trashed);
     } else {
       const q = rawQuery.toLowerCase();
+      const hideLocked = vaultActive;
       if (currentFilter === 'archive') {
         currentSectionTitle.textContent = 'Archive';
-        visible = notes.filter(n => n.archived && !n.trashed && !n.locked);
+        visible = notes.filter(n => n.archived && !n.trashed && !(hideLocked && n.locked));
       } else if (currentFilter === 'trash') {
-        currentSectionTitle.textContent = 'Deleted';
+        currentSectionTitle.textContent = 'Trash';
         visible = notes.filter(n => n.trashed);
       } else if (currentFilter.startsWith('label:')) {
         const lbl = currentFilter.slice(6);
         currentSectionTitle.textContent = lbl;
-        visible = notes.filter(n => n.label === lbl && !n.archived && !n.trashed && !n.locked);
+        visible = notes.filter(n => n.label === lbl && !n.archived && !n.trashed && !(hideLocked && n.locked));
       } else {
         currentSectionTitle.textContent = 'Notes';
-        visible = notes.filter(n => !n.archived && !n.trashed && !n.locked);
+        visible = notes.filter(n => !n.archived && !n.trashed && !(hideLocked && n.locked));
       }
 
       if (q) {
@@ -798,8 +1006,8 @@ if ('serviceWorker' in navigator) {
       return;
     }
 
-    const pinned = visible.filter(n => n.pinned);
-    const others = visible.filter(n => !n.pinned);
+    const pinned = visible.filter(n => n.pinned && !n.trashed);
+    const others = visible.filter(n => !n.pinned || n.trashed);
 
     if (pinned.length > 0) {
       const pLbl = document.createElement('div');
@@ -829,6 +1037,7 @@ if ('serviceWorker' in navigator) {
 
   searchInput.addEventListener('input', renderNotes);
 
+  // Editor Logic
   const editorTitle = document.getElementById('editorTitle');
   const editorBody = document.getElementById('editorBody');
   const editorDate = document.getElementById('editorDate');
@@ -919,6 +1128,13 @@ if ('serviceWorker' in navigator) {
     editorDate.textContent = 'Edited ' + formatDate(note.updatedAt);
     populateEditorLabels(note.label);
 
+    const isTrashed = Boolean(note.trashed);
+    document.getElementById('editorRestoreBtn').style.display = isTrashed ? 'inline-flex' : 'none';
+    document.getElementById('editorVaultBtn').style.display = isTrashed ? 'none' : 'flex';
+    document.getElementById('editorArchiveBtn').style.display = isTrashed ? 'none' : 'flex';
+    document.getElementById('editorPinBtn').style.display = isTrashed ? 'none' : 'flex';
+    document.getElementById('editorShareBtn').style.display = isTrashed ? 'none' : 'flex';
+
     if (note.isChecklist) {
       editorBody.style.display = 'none';
       checklistEditor.style.display = 'flex';
@@ -930,7 +1146,7 @@ if ('serviceWorker' in navigator) {
     }
 
     showView(editorView);
-    history.pushState({ ui: 'editor' }, '');
+    pushNavHistory({ layer: 'editor' });
   }
 
   document.getElementById('newNoteBtn').addEventListener('click', () => {
@@ -943,6 +1159,7 @@ if ('serviceWorker' in navigator) {
       isChecklist: false,
       label: lbl,
       updatedAt: Date.now(),
+      trashedAt: null,
       pinned: false,
       archived: false,
       trashed: false,
@@ -964,6 +1181,7 @@ if ('serviceWorker' in navigator) {
       isChecklist: true,
       label: lbl,
       updatedAt: Date.now(),
+      trashedAt: null,
       pinned: false,
       archived: false,
       trashed: false,
@@ -997,17 +1215,28 @@ if ('serviceWorker' in navigator) {
     }
   });
 
+  document.getElementById('editorRestoreBtn').addEventListener('click', () => {
+    const note = notes.find(n => n.id === activeNoteId);
+    if (!note) return;
+    note.trashed = false;
+    note.trashedAt = null;
+    saveNotes();
+    showToast('Note restored');
+    if (history.state && history.state.layer === 'editor') history.back();
+    else exitEditorToList();
+  });
+
   document.getElementById('editorVaultBtn').addEventListener('click', () => {
     const note = notes.find(n => n.id === activeNoteId);
     if (!note) return;
-    if (!getStore(KEYS.VAULT_CODE)) {
-      showToast('Set a Vault Code in the menu first');
+    if (!isVaultOn()) {
+      showToast('Enable Secret Vault in menu first');
       return;
     }
     note.locked = !note.locked;
     saveNotes();
     showToast(note.locked ? 'Locked in Secret Vault' : 'Unlocked from Vault');
-    if (history.state && history.state.ui === 'editor') history.back();
+    if (history.state && history.state.layer === 'editor') history.back();
     else exitEditorToList();
   });
 
@@ -1017,7 +1246,7 @@ if ('serviceWorker' in navigator) {
     note.archived = !note.archived;
     saveNotes();
     showToast(note.archived ? 'Archived' : 'Unarchived');
-    if (history.state && history.state.ui === 'editor') history.back();
+    if (history.state && history.state.layer === 'editor') history.back();
     else exitEditorToList();
   });
 
@@ -1037,18 +1266,23 @@ if ('serviceWorker' in navigator) {
   document.getElementById('editorDeleteBtn').addEventListener('click', () => {
     const idx = notes.findIndex(n => n.id === activeNoteId);
     if (idx !== -1) {
-      if (notes[idx].trashed) notes.splice(idx, 1);
-      else notes[idx].trashed = true;
+      if (notes[idx].trashed) {
+        notes.splice(idx, 1);
+        showToast('Permanently deleted');
+      } else {
+        notes[idx].trashed = true;
+        notes[idx].trashedAt = Date.now();
+        showToast('Moved to Trash');
+      }
       saveNotes();
-      showToast('Moved to Deleted');
     }
     activeNoteId = null;
-    if (history.state && history.state.ui === 'editor') history.back();
+    if (history.state && history.state.layer === 'editor') history.back();
     else exitEditorToList();
   });
 
   document.getElementById('editorBackBtn').addEventListener('click', () => {
-    if (history.state && history.state.ui === 'editor') history.back();
+    if (history.state && history.state.layer === 'editor') history.back();
     else exitEditorToList();
   });
 
